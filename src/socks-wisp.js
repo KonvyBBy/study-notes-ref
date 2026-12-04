@@ -1,6 +1,6 @@
-// Wisp request handler that routes outbound TCP through a SOCKS5 upstream.
-// Falls back to direct net.Socket when SOCKS_HOST is unset.
-// UDP always goes direct (SOCKS5 UDP ASSOCIATE is rarely supported by resi providers).
+// Wisp request handler that routes outbound TCP through an upstream residential
+// proxy (HTTP CONNECT tunnel, or SOCKS5). Falls back to direct net.Socket when
+// no PROXY_HOST set. UDP always goes direct.
 import net from "node:net";
 import dgram from "node:dgram";
 import dns from "node:dns/promises";
@@ -12,37 +12,76 @@ const require = createRequire(import.meta.url);
 const Packets = require("wisp-server-node/dist/Packets.js").default;
 const Types = require("wisp-server-node/dist/Types.js");
 
-const SOCKS_HOST = process.env.SOCKS_HOST || "";
-const SOCKS_PORT = Number(process.env.SOCKS_PORT || 0);
-const SOCKS_USER = process.env.SOCKS_USER || "";
-const SOCKS_PASS = process.env.SOCKS_PASS || "";
-const SOCKS_ON = !!(SOCKS_HOST && SOCKS_PORT);
+// SOCKS_* vars retained for back-compat; PROXY_TYPE picks the tunnel mode.
+const PROXY_HOST = process.env.PROXY_HOST || process.env.SOCKS_HOST || "";
+const PROXY_PORT = Number(process.env.PROXY_PORT || process.env.SOCKS_PORT || 0);
+const PROXY_USER = process.env.PROXY_USER || process.env.SOCKS_USER || "";
+const PROXY_PASS = process.env.PROXY_PASS || process.env.SOCKS_PASS || "";
+const PROXY_TYPE = (process.env.PROXY_TYPE || "http").toLowerCase(); // "http" | "socks5"
+const PROXY_ON = !!(PROXY_HOST && PROXY_PORT);
 
-if (SOCKS_ON) {
-	console.log(`[wisp] routing TCP through SOCKS5 ${SOCKS_HOST}:${SOCKS_PORT}`);
+if (PROXY_ON) {
+	console.log(`[wisp] routing TCP through ${PROXY_TYPE.toUpperCase()} ${PROXY_HOST}:${PROXY_PORT}`);
 } else {
-	console.log("[wisp] direct TCP (no SOCKS_HOST set)");
+	console.log("[wisp] direct TCP (no PROXY_HOST set)");
+}
+
+function httpConnectTunnel(targetHost, targetPort) {
+	return new Promise((resolve, reject) => {
+		const s = new net.Socket();
+		let buf = Buffer.alloc(0);
+		const timer = setTimeout(() => { s.destroy(new Error("http CONNECT timed out")); }, 20_000);
+		s.once("error", (err) => { clearTimeout(timer); reject(err); });
+		s.connect(PROXY_PORT, PROXY_HOST, () => {
+			const auth = PROXY_USER
+				? "Proxy-Authorization: Basic " + Buffer.from(`${PROXY_USER}:${PROXY_PASS}`).toString("base64") + "\r\n"
+				: "";
+			const req = `CONNECT ${targetHost}:${targetPort} HTTP/1.1\r\nHost: ${targetHost}:${targetPort}\r\n${auth}\r\n`;
+			s.write(req);
+		});
+		const onData = (chunk) => {
+			buf = Buffer.concat([buf, chunk]);
+			const i = buf.indexOf("\r\n\r\n");
+			if (i < 0) { if (buf.length > 8192) { s.destroy(new Error("CONNECT reply too big")); } return; }
+			const head = buf.slice(0, i).toString("utf8");
+			const m = /^HTTP\/1\.[01] (\d{3})/.exec(head);
+			if (!m) { s.destroy(new Error("bad CONNECT reply")); return; }
+			const code = Number(m[1]);
+			if (code !== 200) { s.destroy(new Error(`CONNECT ${code}: ${head.split("\r\n")[0]}`)); return; }
+			s.off("data", onData);
+			clearTimeout(timer);
+			// If server piggy-backed bytes after headers, push them into the stream
+			const rest = buf.slice(i + 4);
+			if (rest.length) s.unshift(rest);
+			resolve(s);
+		};
+		s.on("data", onData);
+	});
 }
 
 async function openTcp(host, port) {
-	if (!SOCKS_ON) {
+	if (!PROXY_ON) {
 		const s = new net.Socket();
 		s.connect(port, host);
 		return s;
 	}
-	const { socket } = await SocksClient.createConnection({
-		proxy: {
-			host: SOCKS_HOST,
-			port: SOCKS_PORT,
-			type: 5,
-			userId: SOCKS_USER || undefined,
-			password: SOCKS_PASS || undefined,
-		},
-		command: "connect",
-		destination: { host, port: Number(port) },
-		timeout: 20_000,
-	});
-	return socket;
+	if (PROXY_TYPE === "socks5") {
+		const { socket } = await SocksClient.createConnection({
+			proxy: {
+				host: PROXY_HOST,
+				port: PROXY_PORT,
+				type: 5,
+				userId: PROXY_USER || undefined,
+				password: PROXY_PASS || undefined,
+			},
+			command: "connect",
+			destination: { host, port: Number(port) },
+			timeout: 20_000,
+		});
+		return socket;
+	}
+	// default: HTTP CONNECT
+	return await httpConnectTunnel(host, Number(port));
 }
 
 const wss = new WebSocketServer({ noServer: true });
