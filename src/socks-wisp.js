@@ -67,13 +67,16 @@ function handle(ws) {
 					let client;
 					try {
 						client = await openTcp(cf.hostname, cf.port);
+						console.log(`[wisp] OPEN ${cf.hostname}:${cf.port}`);
 					} catch (err) {
+						console.error(`[wisp] CONNECT FAIL ${cf.hostname}:${cf.port} -> ${err.message} (code=${err.code || "n/a"})`);
 						ws.send(Packets.closePacketMaker(frame, 0x03));
 						return;
 					}
 					connections.set(frame.streamID, { client, buffer: 127, type: "tcp" });
 					client.on("data", (chunk) => ws.send(Packets.dataPacketMaker(frame, chunk)));
 					client.on("error", (err) => {
+						console.error(`[wisp] SOCKET ERR ${cf.hostname}:${cf.port} -> ${err.message}`);
 						ws.send(Packets.closePacketMaker(frame, 0x03));
 						connections.delete(frame.streamID);
 					});
