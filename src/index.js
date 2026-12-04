@@ -9,48 +9,65 @@ import { uvPath } from "@titaniumnetwork-dev/ultraviolet";
 import { epoxyPath } from "@mercuryworkshop/epoxy-transport";
 import { baremuxPath } from "@mercuryworkshop/bare-mux/node";
 
+// Rename the global "Ultraviolet" symbol → "__ss_core" everywhere it appears in
+// the shipped UV assets. Blankout fingerprints on the Ultraviolet global.
+function scrub(buf) {
+	return Buffer.from(
+		buf.toString("utf8").replace(/\bUltraviolet\b/g, "__ss_core"),
+		"utf8"
+	);
+}
+
+const assets = {};
+async function loadScrubbed() {
+	assets.sw = scrub(await readFile(join(uvPath, "sw.js")));
+	assets.bundle = scrub(await readFile(join(uvPath, "uv.bundle.js")));
+	assets.handler = scrub(await readFile(join(uvPath, "uv.handler.js")));
+	assets.client = scrub(await readFile(join(uvPath, "uv.client.js")));
+	assets.config = scrub(await readFile(join(process.cwd(), "public/uv/uv.config.js")));
+}
+await loadScrubbed();
+
+function sendJS(res, buf, cache = "no-store") {
+	res.setHeader("Content-Type", "text/javascript; charset=utf-8");
+	res.setHeader("Cache-Control", cache);
+	res.end(buf);
+}
+
 const app = express();
 
 // Serve our Stats Sense frontend first
-app.use(express.static("./public"));
+app.use(express.static("./public", {
+	index: "index.html",
+	// skip the raw uv/*.js files from being served stripped-of-rename;
+	// explicit routes below serve scrubbed versions
+	setHeaders: (res) => {
+		res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+		res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
+	},
+}));
 
-// SW at root scope with proper allowed header so it can control the whole origin
-app.get("/sw.js", async (_req, res) => {
-	try {
-		const buf = await readFile(join(uvPath, "sw.js"));
-		res.setHeader("Content-Type", "text/javascript; charset=utf-8");
-		res.setHeader("Service-Worker-Allowed", "/");
-		res.setHeader("Cache-Control", "no-store");
-		res.end(buf);
-	} catch (e) {
-		res.status(500).send("sw load failed");
-	}
-});
-
-// Remap UV internals under /assets/ so the fingerprint doesn't leak
-app.get("/assets/app.js", async (_req, res) => {
-	res.sendFile(join(uvPath, "uv.bundle.js"));
-});
-app.get("/assets/h.js", async (_req, res) => {
-	res.sendFile(join(uvPath, "uv.handler.js"));
-});
-app.get("/assets/c.js", async (_req, res) => {
-	res.sendFile(join(uvPath, "uv.client.js"));
-});
-app.get("/assets/cfg.js", async (_req, res) => {
-	res.sendFile(join(process.cwd(), "public/uv/uv.config.js"));
+// SW at root scope with proper allowed header
+app.get("/sw.js", (_req, res) => {
+	res.setHeader("Service-Worker-Allowed", "/");
+	sendJS(res, assets.sw);
 });
 
-// Baremux remapped from /baremux/ to /t/
+// UV internals remapped under /assets/ with scrubbed global name
+app.get("/assets/app.js", (_req, res) => sendJS(res, assets.bundle, "public, max-age=3600"));
+app.get("/assets/h.js", (_req, res) => sendJS(res, assets.handler, "public, max-age=3600"));
+app.get("/assets/c.js", (_req, res) => sendJS(res, assets.client, "public, max-age=3600"));
+app.get("/assets/cfg.js", (_req, res) => sendJS(res, assets.config));
+
+// Baremux + Epoxy under short undercover prefixes
 app.use("/t/", express.static(baremuxPath));
-
-// Epoxy transport remapped from /epoxy/ to /e/
 app.use("/e/", express.static(epoxyPath));
 
-// Still serve UV assets at original paths so internals that reference themselves work
-app.use("/uv/", express.static(uvPath));
-app.use("/epoxy/", express.static(epoxyPath));
-app.use("/baremux/", express.static(baremuxPath));
+// Hide UV internals from the old paths — return 404 so scanners that look
+// for /uv/* get nothing
+app.get(/^\/(uv|baremux|epoxy|wisp|service)\//, (_req, res) => {
+	res.status(404).sendFile(join(process.cwd(), "public/404.html"));
+});
 
 // 404 — Stats Sense themed
 app.use((_req, res) => {
@@ -64,7 +81,6 @@ server.on("request", (req, res) => {
 	app(req, res);
 });
 server.on("upgrade", (req, socket, head) => {
-	// Rename wisp endpoint from /wisp/ to /w/ — less distinctive
 	if (req.url.endsWith("/w/") || req.url.endsWith("/wisp/")) {
 		wisp.routeRequest(req, socket, head);
 		return;

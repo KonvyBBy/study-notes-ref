@@ -9,5 +9,4 @@ self.__ss_cfg = {
 	config: "/assets/cfg.js",
 	sw: "/sw.js",
 };
-// Legacy alias so vendored UV code can still read config
 self.__uv$config = self.__ss_cfg;
