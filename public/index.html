@@ -72,43 +72,59 @@ html.s .sp{display:none}
 .sp-tags{display:flex;flex-wrap:wrap;gap:6px}
 .sp-tag{padding:2px 8px;border-radius:6px;background:#fff;border:1px solid #e7e5e4;font-size:12px}
 /* browser chrome (only when unlocked) */
-.chrome{position:fixed;inset:0;display:none;grid-template-rows:auto auto 1fr;background:#202124;color:#e5e7eb;font:13px system-ui,-apple-system,sans-serif;z-index:100}
+.chrome{position:fixed;inset:0;display:none;grid-template-rows:auto auto 1fr;background:#1f1f1f;color:#e5e7eb;font:13px/1.4 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;z-index:100;letter-spacing:-.005em}
 html.s .chrome{display:grid}
-.tabs{display:flex;align-items:flex-end;height:40px;padding:8px 8px 0;background:#282a2d;gap:2px;overflow-x:auto;scrollbar-width:none}
+/* tab strip */
+.tabs{display:flex;align-items:flex-end;height:38px;padding:6px 8px 0;background:#2b2b2b;gap:1px;overflow-x:auto;scrollbar-width:none;border-bottom:0}
 .tabs::-webkit-scrollbar{display:none}
-.tab{display:flex;align-items:center;gap:8px;min-width:120px;max-width:240px;height:32px;padding:0 8px 0 12px;background:#3c4043;border-radius:8px 8px 0 0;color:#e8eaed;cursor:pointer;flex-shrink:0;position:relative;transition:background .15s}
-.tab:hover{background:#4c5058}
-.tab.active{background:#202124;color:#fff}
-.tab .fav{width:16px;height:16px;background:#5f6368;border-radius:3px;flex-shrink:0;background-size:cover;background-position:center}
-.tab .ttl{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;font-weight:500}
-.tab .x{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#9aa0a6;font-size:14px;line-height:1;cursor:pointer;flex-shrink:0}
-.tab .x:hover{background:rgba(255,255,255,.12);color:#fff}
-.newtab{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#9aa0a6;cursor:pointer;margin:0 4px;font-size:18px;line-height:1;flex-shrink:0;align-self:center}
-.newtab:hover{background:rgba(255,255,255,.08);color:#fff}
-.bar{display:flex;align-items:center;height:44px;padding:0 12px;gap:4px;background:#202124;border-bottom:1px solid #3c4043}
-.btn{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#e8eaed;cursor:pointer;font-size:16px;user-select:none;transition:background .1s}
-.btn:hover{background:rgba(255,255,255,.08)}
-.btn[aria-disabled="true"]{color:#5f6368;cursor:default}
+.tab{display:flex;align-items:center;gap:8px;min-width:140px;max-width:220px;height:32px;padding:0 6px 0 11px;background:transparent;border-radius:9px 9px 0 0;color:#cfd0d2;cursor:pointer;flex-shrink:0;position:relative;transition:background .13s ease;font-weight:500}
+.tab::before{content:"";position:absolute;right:-1px;top:8px;bottom:8px;width:1px;background:#3c3c3c;opacity:1;transition:opacity .1s}
+.tab:last-of-type::before,.tab:hover::before,.tab:hover+.tab::before,.tab.active::before,.tab.active+.tab::before{opacity:0}
+.tab:hover{background:#333333;color:#fff}
+.tab.active{background:#1f1f1f;color:#fff;box-shadow:0 -1px 0 0 #1f1f1f}
+.tab .fav{width:16px;height:16px;background:#4b4b4b;border-radius:3px;flex-shrink:0;background-size:cover;background-position:center}
+.tab .ttl{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;font-weight:500;letter-spacing:-.005em}
+.tab .x{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#9aa0a6;font-size:13px;line-height:1;cursor:pointer;flex-shrink:0;opacity:0;transition:opacity .12s,background .12s,color .12s}
+.tab:hover .x,.tab.active .x{opacity:1}
+.tab .x:hover{background:rgba(255,255,255,.14);color:#fff}
+.newtab{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#c9cacc;cursor:pointer;margin:0 4px 2px;font-size:18px;line-height:1;flex-shrink:0;align-self:flex-end;font-weight:300}
+.newtab:hover{background:rgba(255,255,255,.1);color:#fff}
+/* toolbar */
+.bar{display:flex;align-items:center;height:48px;padding:0 10px;gap:2px;background:#1f1f1f;border-bottom:1px solid #000}
+.btn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#d9dadc;cursor:pointer;font-size:17px;user-select:none;transition:background .12s,color .12s,transform .1s;font-weight:300}
+.btn:hover{background:rgba(255,255,255,.1);color:#fff}
+.btn:active{transform:scale(.9)}
+.btn[aria-disabled="true"]{color:#5a5b5d;cursor:default}
 .btn[aria-disabled="true"]:hover{background:transparent}
-.addr{flex:1;display:flex;align-items:center;height:32px;background:#303134;border-radius:999px;padding:0 16px;margin:0 8px;transition:background .15s}
-.addr:hover{background:#3c4043}
-.addr .lock{color:#9aa0a6;margin-right:10px;font-size:12px}
-.addr input{flex:1;background:transparent;border:0;color:#e8eaed;font:13px/32px system-ui,sans-serif;outline:none;padding:0;min-width:0}
-.acct{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#1a73e8,#4285f4);color:#fff;display:grid;place-items:center;font:600 14px system-ui,sans-serif;cursor:pointer;flex-shrink:0;margin-left:4px}
-.acct:hover{box-shadow:0 0 0 2px rgba(255,255,255,.1)}
-.acct-menu{position:absolute;top:92px;right:12px;background:#2d2e30;border:1px solid #3c4043;border-radius:12px;padding:16px;width:280px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:150;display:none}
+.addr{flex:1;display:flex;align-items:center;height:36px;background:#2d2e30;border-radius:999px;padding:0 14px;margin:0 8px;transition:background .13s,box-shadow .18s;border:1px solid transparent}
+.addr:hover{background:#333436}
+.addr:focus-within{background:#303134;border-color:#8ab4f8;box-shadow:0 0 0 1px #8ab4f8}
+.addr .lock{color:#9aa0a6;margin-right:12px;font-size:11px;flex-shrink:0;display:grid;place-items:center;width:14px;height:14px}
+.addr input{flex:1;background:transparent;border:0;color:#e8eaed;font:13px/36px "Inter",system-ui,sans-serif;outline:none;padding:0;min-width:0;letter-spacing:-.005em}
+.addr input::placeholder{color:#9aa0a6}
+.acct{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#4285f4 0%,#1a73e8 100%);color:#fff;display:grid;place-items:center;font:600 13px system-ui,sans-serif;cursor:pointer;flex-shrink:0;margin-left:6px;position:relative;transition:transform .15s,box-shadow .2s;border:0}
+.acct::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:1px solid transparent;transition:border-color .2s}
+.acct:hover::after{border-color:rgba(138,180,248,.4)}
+/* account dropdown */
+.acct-menu{position:absolute;top:96px;right:12px;background:#282828;border:1px solid #3c3c3c;border-radius:14px;padding:0;width:320px;box-shadow:0 10px 32px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.3);z-index:150;display:none;overflow:hidden}
 .acct-menu.on{display:block}
-.acct-menu .head{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid #3c4043;margin-bottom:12px}
-.acct-menu .av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#1a73e8,#4285f4);color:#fff;display:grid;place-items:center;font:600 20px system-ui,sans-serif}
+.acct-menu .head{display:flex;align-items:center;gap:14px;padding:18px 18px 16px;background:linear-gradient(135deg,rgba(66,133,244,.1) 0%,transparent 60%)}
+.acct-menu .av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#4285f4,#1a73e8);color:#fff;display:grid;place-items:center;font:600 22px system-ui,sans-serif;flex-shrink:0;box-shadow:0 2px 8px rgba(26,115,232,.3)}
 .acct-menu .who{flex:1;min-width:0}
-.acct-menu .who .lbl{font:500 14px system-ui,sans-serif;color:#e8eaed;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.acct-menu .who .sub{font:12px system-ui,sans-serif;color:#9aa0a6;margin-top:2px}
-.acct-menu .stat{background:#202124;border-radius:8px;padding:10px 12px;margin-bottom:10px}
-.acct-menu .stat-lbl{font:11px system-ui,sans-serif;color:#9aa0a6;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
-.acct-menu .stat-val{font:500 14px system-ui,sans-serif;color:#e8eaed}
-.acct-menu .act{display:flex;flex-direction:column;gap:4px}
-.acct-menu .act button{background:transparent;color:#e8eaed;border:0;padding:8px 10px;border-radius:6px;font:13px system-ui,sans-serif;text-align:left;cursor:pointer}
-.acct-menu .act button:hover{background:#3c4043}
+.acct-menu .who .lbl{font:600 15px "Inter",system-ui,sans-serif;color:#f1f3f4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.01em}
+.acct-menu .who .sub{font:12px "Inter",system-ui,sans-serif;color:#9aa0a6;margin-top:3px}
+/* big countdown */
+.acct-menu .countdown{padding:18px 20px;border-top:1px solid #3c3c3c;text-align:center;background:#1f1f1f}
+.acct-menu .countdown .cd-lbl{font:11px "Inter",system-ui,sans-serif;color:#9aa0a6;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;font-weight:600}
+.acct-menu .countdown .cd-val{font:600 30px/1 "JetBrains Mono","SF Mono",Menlo,Consolas,monospace;color:#8ab4f8;letter-spacing:-.02em;font-variant-numeric:tabular-nums;transition:color .2s}
+.acct-menu .countdown.low .cd-val{color:#fbbc04}
+.acct-menu .countdown.critical .cd-val{color:#f28b82;animation:pulse 1.4s ease-in-out infinite}
+.acct-menu .countdown .cd-exp{font:11px "Inter",system-ui,sans-serif;color:#80868b;margin-top:8px}
+.acct-menu .act{display:flex;flex-direction:column;padding:6px;border-top:1px solid #3c3c3c}
+.acct-menu .act button{background:transparent;color:#e8eaed;border:0;padding:10px 14px;border-radius:8px;font:500 13px "Inter",system-ui,sans-serif;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .12s}
+.acct-menu .act button:hover{background:#3c3c3c}
+.acct-menu .act button .ico{width:16px;display:inline-grid;place-items:center;opacity:.75;font-size:13px}
+.acct-menu .act button.danger:hover{background:rgba(242,139,130,.12);color:#f28b82}
 .ib{flex:1;position:relative;background:#fff;overflow:hidden}
 .ib .pane{position:absolute;inset:0;display:none}
 .ib .pane.active{display:block}
@@ -394,11 +410,22 @@ html.s .chrome{animation:chromeIn .25s ease-out}
     <div class="newtab" id="newtab" title="New tab">+</div>
   </div>
   <div class="bar">
-    <div class="btn" id="back" title="Back">‹</div>
-    <div class="btn" id="fwd" title="Forward">›</div>
-    <div class="btn" id="rel" title="Reload">↻</div>
-    <div class="addr"><span class="lock">🔒</span><input id="addr" type="text" spellcheck="false" autocomplete="off" placeholder="Search or enter address"></div>
-    <div class="btn" id="home" title="Home">⌂</div>
+    <div class="btn" id="back" title="Back" aria-label="Back">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </div>
+    <div class="btn" id="fwd" title="Forward" aria-label="Forward">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+    <div class="btn" id="rel" title="Reload" aria-label="Reload">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+    </div>
+    <div class="addr">
+      <span class="lock" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+      <input id="addr" type="text" spellcheck="false" autocomplete="off" placeholder="Search or enter address">
+    </div>
+    <div class="btn" id="home" title="Home" aria-label="Home">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1V10.5Z"/></svg>
+    </div>
     <div class="acct" id="acct" title="Account">U</div>
   </div>
   <div class="tab-load" id="tabload"></div>
@@ -407,21 +434,18 @@ html.s .chrome{animation:chromeIn .25s ease-out}
       <div class="av" id="av">U</div>
       <div class="who">
         <div class="lbl" id="who-lbl">Account</div>
-        <div class="sub" id="who-sub">Access key</div>
+        <div class="sub" id="who-sub">Active session</div>
       </div>
     </div>
-    <div class="stat">
-      <div class="stat-lbl">Time remaining</div>
-      <div class="stat-val" id="time-left">—</div>
-    </div>
-    <div class="stat">
-      <div class="stat-lbl">Expires</div>
-      <div class="stat-val" id="exp-at">—</div>
+    <div class="countdown" id="countdown">
+      <div class="cd-lbl">Time remaining</div>
+      <div class="cd-val" id="time-left">—</div>
+      <div class="cd-exp" id="exp-at">—</div>
     </div>
     <div class="act">
-      <button id="new-tab-btn">New tab</button>
-      <button id="toggle-fs">Fullscreen</button>
-      <button id="signout-btn">Sign out</button>
+      <button id="new-tab-btn"><span class="ico">+</span> New tab</button>
+      <button id="toggle-fs"><span class="ico">⛶</span> Fullscreen</button>
+      <button id="signout-btn" class="danger"><span class="ico">⎋</span> Sign out</button>
     </div>
   </div>
   <div class="ib" id="ib">
@@ -822,17 +846,23 @@ document.getElementById('signout-btn').addEventListener('click', () => {
   location.reload();
 });
 
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
 function formatTimeLeft(secs) {
   if (secs <= 0) return 'Expired';
   const d = Math.floor(secs / 86400);
   const h = Math.floor((secs % 86400) / 3600);
   const m = Math.floor((secs % 3600) / 60);
-  const parts = [];
-  if (d) parts.push(d + 'd');
-  if (h) parts.push(h + 'h');
-  if (m || !parts.length) parts.push(m + 'm');
-  return parts.join(' ');
+  const s = secs % 60;
+  if (d > 0) return d + 'd ' + pad2(h) + ':' + pad2(m) + ':' + pad2(s);
+  return pad2(h) + ':' + pad2(m) + ':' + pad2(s);
 }
+
+const cdBox = document.getElementById('countdown');
+const timeLeftEl = document.getElementById('time-left');
+const expAtEl = document.getElementById('exp-at');
+const whoLblEl = document.getElementById('who-lbl');
+const whoSubEl = document.getElementById('who-sub');
+const avEl = document.getElementById('av');
 
 function updateAccountInfo() {
   const exp = Number(localStorage.getItem('ss.exp') || 0);
@@ -843,15 +873,20 @@ function updateAccountInfo() {
     kickOut('Your key just expired. Enter a new one.');
     return;
   }
-  document.getElementById('time-left').textContent = formatTimeLeft(left);
-  document.getElementById('exp-at').textContent = exp ? new Date(exp * 1000).toLocaleString() : '—';
-  document.getElementById('who-lbl').textContent = lbl || 'User';
-  document.getElementById('who-sub').textContent = exp ? 'Access expires' : 'No active key';
+  timeLeftEl.textContent = exp ? formatTimeLeft(left) : '—';
+  expAtEl.textContent = exp ? 'Expires ' + new Date(exp * 1000).toLocaleString() : 'No active key';
+  whoLblEl.textContent = lbl || 'User';
+  whoSubEl.textContent = exp ? 'Active session' : 'No active key';
   const initial = (lbl || 'U').charAt(0).toUpperCase();
   acctBtn.textContent = initial;
-  document.getElementById('av').textContent = initial;
+  avEl.textContent = initial;
+  // color tiers: critical under 60s, low under 10m, normal above
+  if (cdBox) {
+    cdBox.classList.toggle('low', exp && left > 60 && left <= 600);
+    cdBox.classList.toggle('critical', exp && left > 0 && left <= 60);
+  }
 }
-setInterval(updateAccountInfo, 10000);
+setInterval(updateAccountInfo, 1000);
 updateAccountInfo();
 
 window.addEventListener('keydown', ev => {
