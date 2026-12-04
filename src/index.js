@@ -136,12 +136,6 @@ app.use(express.json({ limit: "32kb" }));
 // Serve our Stats Sense frontend first
 app.use(express.static("./public", {
 	index: "index.html",
-	// skip the raw uv/*.js files from being served stripped-of-rename;
-	// explicit routes below serve scrubbed versions
-	setHeaders: (res) => {
-		res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
-		res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
-	},
 }));
 
 // SW at root scope with proper allowed header. The default UV sw.js does
@@ -382,8 +376,6 @@ app.use((_req, res) => {
 
 const server = createServer();
 server.on("request", (req, res) => {
-	res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
-	res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
 	app(req, res);
 });
 server.on("upgrade", (req, socket, head) => {
