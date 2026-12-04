@@ -96,6 +96,7 @@ function handle(ws) {
 		try {
 			if (!Buffer.isBuffer(data) && !(data instanceof ArrayBuffer)) return;
 			const frame = Packets.wispFrameParser(Buffer.from(data));
+			console.log(`[wisp] FRAME type=${frame.type} streamID=${frame.streamID} payloadLen=${frame.payload ? frame.payload.length : 0}`);
 
 			if (frame.type === Types.PACKET_TYPE.CONNECT) {
 				const cf = Packets.connectPacketParser(frame.payload);
