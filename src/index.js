@@ -42,18 +42,28 @@ function sendJS(res, buf, cache = "no-store") {
 	res.end(buf);
 }
 
-// === access key system (stateless HMAC) ===
+// === access key system (stateless HMAC + device binding) ===
 const SECRET = process.env.PROXY_SECRET || randomBytes(32).toString("hex");
 const ADMIN_PATH = process.env.ADMIN_PATH || "panel-" + createHmac("sha256", SECRET).update("admin").digest("hex").slice(0, 16);
 console.log(`[access] admin at /${ADMIN_PATH}`);
+
+// in-memory map: key id -> device fingerprint hash
+// Resets on restart (Render free tier). For cross-restart binding, wire Redis later.
+const DEVICE_LOCKS = new Map();
+const LOCK_MAX = 20_000;
 
 function hmacSig(payload) {
 	return createHmac("sha256", SECRET).update(payload).digest("base64url").slice(0, 16);
 }
 
-function genKey(durationDays, label) {
+function fpHash(fp) {
+	return createHmac("sha256", SECRET).update("fp:" + String(fp || "")).digest("base64url").slice(0, 16);
+}
+
+// durationSeconds + label → key
+function genKey(durationSeconds, label) {
 	const id = randomBytes(5).toString("base64url");
-	const exp = Math.floor(Date.now() / 1000) + durationDays * 86400;
+	const exp = Math.floor(Date.now() / 1000) + Math.max(60, Math.floor(durationSeconds));
 	const lbl = (label || "").slice(0, 32);
 	const payload = `${id}.${exp}.${lbl}`;
 	const sig = hmacSig(payload);
@@ -74,7 +84,22 @@ function verifyKey(key) {
 	const expNum = Number(exp);
 	if (!Number.isFinite(expNum)) return { ok: false, reason: "bad exp" };
 	if (Math.floor(Date.now() / 1000) > expNum) return { ok: false, reason: "expired" };
-	return { ok: true, exp: expNum, label: lbl };
+	return { ok: true, id, exp: expNum, label: lbl };
+}
+
+// Lock a key to the first device that uses it; subsequent devices fail.
+function bindDevice(keyId, fp) {
+	if (DEVICE_LOCKS.size >= LOCK_MAX) {
+		// cheap eviction — drop ~10% oldest
+		const drop = Math.floor(LOCK_MAX * 0.1);
+		const it = DEVICE_LOCKS.keys();
+		for (let i = 0; i < drop; i++) DEVICE_LOCKS.delete(it.next().value);
+	}
+	const hashed = fpHash(fp);
+	const existing = DEVICE_LOCKS.get(keyId);
+	if (existing) return existing === hashed ? { ok: true } : { ok: false, reason: "device mismatch" };
+	DEVICE_LOCKS.set(keyId, hashed);
+	return { ok: true, bound: true };
 }
 
 const app = express();
@@ -134,12 +159,16 @@ app.use("/t/", express.static(baremuxPath));
 app.use("/e/", express.static(epoxyPath));
 
 // === access key API ===
-// Validate a key (public endpoint, called by frontend)
+// Validate a key — also binds to the first device that uses it.
 app.post("/k/v", (req, res) => {
-	const key = (req.body && req.body.k) || "";
-	const result = verifyKey(key);
 	res.setHeader("Cache-Control", "no-store");
-	res.json(result);
+	const key = (req.body && req.body.k) || "";
+	const fp = (req.body && req.body.fp) || "";
+	const result = verifyKey(key);
+	if (!result.ok) { res.json(result); return; }
+	const bind = bindDevice(result.id, fp);
+	if (!bind.ok) { res.json({ ok: false, reason: "device mismatch" }); return; }
+	res.json({ ok: true, exp: result.exp, label: result.label, bound: !!bind.bound });
 });
 
 // === admin panel ===
@@ -161,15 +190,20 @@ app.get(`/${ADMIN_PATH}`, (_req, res) => {
 	res.end(adminHtml());
 });
 
-// Any gen request requires correct pw in the POST body
+// Any gen request requires correct pw in the POST body.
+// Durations accepted: { amount: number, unit: "minutes"|"hours"|"days" }
 app.post(`/${ADMIN_PATH}/gen`, (req, res) => {
 	if (!checkAdminPw(req.body?.pw)) { res.status(401).json({ error: "bad pw" }); return; }
-	const days = Math.max(1, Math.min(3650, parseInt(req.body?.days || "7", 10) || 7));
+	const amount = Math.max(1, parseInt(req.body?.amount || "0", 10) || 0);
+	const unit = ["minutes", "hours", "days"].includes(req.body?.unit) ? req.body.unit : "days";
+	const seconds = amount * (unit === "minutes" ? 60 : unit === "hours" ? 3600 : 86400);
+	if (seconds < 60) { res.status(400).json({ error: "duration too short" }); return; }
+	if (seconds > 3650 * 86400) { res.status(400).json({ error: "duration too long" }); return; }
 	const label = String(req.body?.label || "").slice(0, 32);
 	const count = Math.max(1, Math.min(100, parseInt(req.body?.count || "1", 10) || 1));
 	const keys = [];
-	for (let i = 0; i < count; i++) keys.push(genKey(days, label));
-	res.json({ keys, days, label, expiresAt: new Date(Date.now() + days * 86400 * 1000).toISOString() });
+	for (let i = 0; i < count; i++) keys.push(genKey(seconds, label));
+	res.json({ keys, amount, unit, label, expiresAt: new Date(Date.now() + seconds * 1000).toISOString() });
 });
 
 function adminHtml() {
@@ -203,15 +237,16 @@ button:hover{background:#2563eb}
 </form>
 <div id="panel" class="hide">
 <form id="f">
-<div><label>Duration (days)</label><select name="days"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="365">1 year</option><option value="3650">10 years</option></select></div>
 <div class="row">
-<div><label>Label (optional)</label><input name="label" placeholder="e.g. alex" maxlength="32"></div>
-<div><label>How many</label><input name="count" type="number" min="1" max="100" value="1"></div>
-<div style="display:flex;align-items:flex-end"><button type="submit">Generate</button></div>
+<div><label>Amount</label><input name="amount" type="number" min="1" value="7" placeholder="e.g. 7"></div>
+<div><label>Unit</label><select name="unit"><option value="minutes">minutes</option><option value="hours">hours</option><option value="days" selected>days</option></select></div>
+<div><label>How many keys</label><input name="count" type="number" min="1" max="100" value="1"></div>
 </div>
+<div><label>Label (optional)</label><input name="label" placeholder="e.g. alex" maxlength="32"></div>
+<button type="submit">Generate</button>
 </form>
 <div class="out" id="out">Keys will appear here.</div>
-<p class="meta">Keys are stateless HMAC — no database, survive restarts.</p>
+<p class="meta">Keys lock to the first device that uses them. Stateless HMAC — no database.</p>
 </div>
 </div>
 <script>
@@ -221,10 +256,9 @@ const panel = document.getElementById('panel');
 const le = document.getElementById('le');
 
 async function tryUnlock(pw) {
-  // Probe with a 0-key gen to validate pw without producing output
   const r = await fetch(location.pathname + '/gen', {
     method:'POST', headers:{'content-type':'application/json'},
-    body: JSON.stringify({ pw, days: 1, count: 1, label: '__probe' })
+    body: JSON.stringify({ pw, amount: 1, unit: 'minutes', count: 1, label: '__probe' })
   });
   return r.status === 200;
 }
@@ -248,12 +282,18 @@ document.getElementById('f').addEventListener('submit', async (e) => {
   const fd = new FormData(e.target);
   const r = await fetch(location.pathname + '/gen', {
     method: 'POST', headers: {'content-type': 'application/json'},
-    body: JSON.stringify({ pw: PW, days: fd.get('days'), label: fd.get('label'), count: fd.get('count') })
+    body: JSON.stringify({ pw: PW, amount: fd.get('amount'), unit: fd.get('unit'), label: fd.get('label'), count: fd.get('count') })
   });
   const j = await r.json();
   const out = document.getElementById('out');
   if (j.error) { out.textContent = 'error: ' + j.error; return; }
-  out.innerHTML = j.keys.map(k => '<span class="k" onclick="navigator.clipboard.writeText(this.textContent);this.textContent+=\\' ✓\\';setTimeout(()=>this.textContent=this.textContent.replace(\\' ✓\\',\\'\\'),800)">' + k + '</span>').join('') + '<div class="meta">Expires ' + new Date(j.expiresAt).toLocaleString() + ' · click a key to copy</div>';
+  out.innerHTML = j.keys.map(k => '<span class="k" data-k="'+k+'">' + k + '</span>').join('') + '<div class="meta">Expires ' + new Date(j.expiresAt).toLocaleString() + ' · click a key to copy</div>';
+  out.querySelectorAll('.k').forEach(el => el.addEventListener('click', () => {
+    navigator.clipboard.writeText(el.dataset.k);
+    const orig = el.textContent;
+    el.textContent = orig + ' ✓';
+    setTimeout(() => { el.textContent = orig; }, 800);
+  }));
 });
 
 // Auto-unlock if session already authenticated

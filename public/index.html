@@ -72,22 +72,57 @@ html.s .sp{display:none}
 .sp-tags{display:flex;flex-wrap:wrap;gap:6px}
 .sp-tag{padding:2px 8px;border-radius:6px;background:#fff;border:1px solid #e7e5e4;font-size:12px}
 /* browser chrome (only when unlocked) */
-.chrome{position:fixed;inset:0;display:none;grid-template-rows:auto auto 1fr;background:#1b1b1f;color:#e5e7eb;font:14px system-ui,sans-serif;z-index:100}
+.chrome{position:fixed;inset:0;display:none;grid-template-rows:auto auto 1fr;background:#202124;color:#e5e7eb;font:13px system-ui,-apple-system,sans-serif;z-index:100}
 html.s .chrome{display:grid}
-.tabs{display:flex;align-items:flex-end;height:36px;padding:6px 8px 0;background:#131317;gap:4px;border-bottom:1px solid #000}
-.tab{display:flex;align-items:center;gap:8px;max-width:260px;height:30px;padding:0 8px 0 10px;background:#2b2b31;border-radius:8px 8px 0 0;color:#e5e7eb}
-.tab .fav{width:14px;height:14px;background:#4b5563;border-radius:3px;flex-shrink:0;background-size:cover;background-position:center}
-.tab .ttl{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px}
-.tab .x{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;color:#9ca3af;font-size:14px;cursor:pointer}
-.tab .x:hover{background:rgb(255 255 255 / .1);color:#fff}
-.bar{display:flex;align-items:center;height:40px;padding:0 10px;gap:6px;background:#1f1f24;border-bottom:1px solid #000}
-.btn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#d1d5db;cursor:pointer;font-size:14px;user-select:none}
-.btn:hover{background:rgb(255 255 255 / .08);color:#fff}
-.addr{flex:1;display:flex;align-items:center;height:30px;background:#2b2b31;border-radius:999px;padding:0 10px;margin:0 6px}
-.addr .lock{color:#9ca3af;margin-right:6px;font-size:12px}
-.addr input{flex:1;background:transparent;border:0;color:#e5e7eb;font:13px system-ui,sans-serif;outline:none;padding:0;min-width:0}
-.ib{flex:1;position:relative;background:#fff}
-.ib iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.tabs{display:flex;align-items:flex-end;height:40px;padding:8px 8px 0;background:#282a2d;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:8px;min-width:120px;max-width:240px;height:32px;padding:0 8px 0 12px;background:#3c4043;border-radius:8px 8px 0 0;color:#e8eaed;cursor:pointer;flex-shrink:0;position:relative;transition:background .15s}
+.tab:hover{background:#4c5058}
+.tab.active{background:#202124;color:#fff}
+.tab .fav{width:16px;height:16px;background:#5f6368;border-radius:3px;flex-shrink:0;background-size:cover;background-position:center}
+.tab .ttl{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;font-weight:500}
+.tab .x{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#9aa0a6;font-size:14px;line-height:1;cursor:pointer;flex-shrink:0}
+.tab .x:hover{background:rgba(255,255,255,.12);color:#fff}
+.newtab{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#9aa0a6;cursor:pointer;margin:0 4px;font-size:18px;line-height:1;flex-shrink:0;align-self:center}
+.newtab:hover{background:rgba(255,255,255,.08);color:#fff}
+.bar{display:flex;align-items:center;height:44px;padding:0 12px;gap:4px;background:#202124;border-bottom:1px solid #3c4043}
+.btn{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#e8eaed;cursor:pointer;font-size:16px;user-select:none;transition:background .1s}
+.btn:hover{background:rgba(255,255,255,.08)}
+.btn[aria-disabled="true"]{color:#5f6368;cursor:default}
+.btn[aria-disabled="true"]:hover{background:transparent}
+.addr{flex:1;display:flex;align-items:center;height:32px;background:#303134;border-radius:999px;padding:0 16px;margin:0 8px;transition:background .15s}
+.addr:hover{background:#3c4043}
+.addr .lock{color:#9aa0a6;margin-right:10px;font-size:12px}
+.addr input{flex:1;background:transparent;border:0;color:#e8eaed;font:13px/32px system-ui,sans-serif;outline:none;padding:0;min-width:0}
+.acct{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#1a73e8,#4285f4);color:#fff;display:grid;place-items:center;font:600 14px system-ui,sans-serif;cursor:pointer;flex-shrink:0;margin-left:4px}
+.acct:hover{box-shadow:0 0 0 2px rgba(255,255,255,.1)}
+.acct-menu{position:absolute;top:92px;right:12px;background:#2d2e30;border:1px solid #3c4043;border-radius:12px;padding:16px;width:280px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:150;display:none}
+.acct-menu.on{display:block}
+.acct-menu .head{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid #3c4043;margin-bottom:12px}
+.acct-menu .av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#1a73e8,#4285f4);color:#fff;display:grid;place-items:center;font:600 20px system-ui,sans-serif}
+.acct-menu .who{flex:1;min-width:0}
+.acct-menu .who .lbl{font:500 14px system-ui,sans-serif;color:#e8eaed;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-menu .who .sub{font:12px system-ui,sans-serif;color:#9aa0a6;margin-top:2px}
+.acct-menu .stat{background:#202124;border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.acct-menu .stat-lbl{font:11px system-ui,sans-serif;color:#9aa0a6;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.acct-menu .stat-val{font:500 14px system-ui,sans-serif;color:#e8eaed}
+.acct-menu .act{display:flex;flex-direction:column;gap:4px}
+.acct-menu .act button{background:transparent;color:#e8eaed;border:0;padding:8px 10px;border-radius:6px;font:13px system-ui,sans-serif;text-align:left;cursor:pointer}
+.acct-menu .act button:hover{background:#3c4043}
+.ib{flex:1;position:relative;background:#fff;overflow:hidden}
+.ib .pane{position:absolute;inset:0;display:none}
+.ib .pane.active{display:block}
+.ib iframe{width:100%;height:100%;border:0;background:#fff;display:block}
+.ib .empty{position:absolute;inset:0;display:grid;place-items:center;background:#202124;color:#9aa0a6}
+.ib .empty .box{text-align:center;max-width:500px;padding:20px}
+.ib .empty h2{color:#e8eaed;font:500 28px system-ui,sans-serif;margin:0 0 20px;letter-spacing:-.02em}
+.ib .empty .f{display:flex;gap:8px;max-width:420px;margin:0 auto}
+.ib .empty input{flex:1;background:#303134;border:1px solid #303134;border-radius:999px;padding:0 20px;height:48px;color:#e8eaed;font:14px system-ui,sans-serif;outline:none}
+.ib .empty input:focus{border-color:#1a73e8}
+.ib .empty .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:32px}
+.ib .empty .grid a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px;background:#303134;border-radius:12px;color:#e8eaed;text-decoration:none;cursor:pointer;font-size:12px;transition:background .15s}
+.ib .empty .grid a:hover{background:#3c4043}
+.ib .empty .grid .ico{width:36px;height:36px;border-radius:50%;background:#1a73e8;color:#fff;display:grid;place-items:center;font:600 14px system-ui,sans-serif}
 /* hidden search overlay */
 .prompt-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center}
 .prompt-ov.on{display:flex}
@@ -300,21 +335,59 @@ html.s .chrome{display:grid}
 
 <!-- Browser chrome (hidden until unlocked) -->
 <div class="chrome">
-  <div class="tabs">
-    <div class="tab">
-      <div class="fav" id="fav"></div>
-      <div class="ttl" id="tabttl">Resource</div>
-      <div class="x" id="tabx" title="Close">×</div>
-    </div>
+  <div class="tabs" id="tabs">
+    <div class="newtab" id="newtab" title="New tab">+</div>
   </div>
   <div class="bar">
     <div class="btn" id="back" title="Back">‹</div>
     <div class="btn" id="fwd" title="Forward">›</div>
     <div class="btn" id="rel" title="Reload">↻</div>
-    <div class="addr"><span class="lock">🔒</span><input id="addr" type="text" spellcheck="false" autocomplete="off"></div>
+    <div class="addr"><span class="lock">🔒</span><input id="addr" type="text" spellcheck="false" autocomplete="off" placeholder="Search or enter address"></div>
     <div class="btn" id="home" title="Home">⌂</div>
+    <div class="acct" id="acct" title="Account">U</div>
   </div>
-  <div class="ib"><iframe id="ss-frame"></iframe></div>
+  <div class="acct-menu" id="acctmenu">
+    <div class="head">
+      <div class="av" id="av">U</div>
+      <div class="who">
+        <div class="lbl" id="who-lbl">Account</div>
+        <div class="sub" id="who-sub">Access key</div>
+      </div>
+    </div>
+    <div class="stat">
+      <div class="stat-lbl">Time remaining</div>
+      <div class="stat-val" id="time-left">—</div>
+    </div>
+    <div class="stat">
+      <div class="stat-lbl">Expires</div>
+      <div class="stat-val" id="exp-at">—</div>
+    </div>
+    <div class="act">
+      <button id="new-tab-btn">New tab</button>
+      <button id="toggle-fs">Fullscreen</button>
+      <button id="signout-btn">Sign out</button>
+    </div>
+  </div>
+  <div class="ib" id="ib">
+    <div class="empty" id="empty">
+      <div class="box">
+        <h2>Stats Sense</h2>
+        <form class="f" id="empty-form">
+          <input id="empty-input" type="text" placeholder="Search or enter address" autocomplete="off" spellcheck="false">
+        </form>
+        <div class="grid">
+          <a data-g="https://www.google.com"><div class="ico">G</div>Google</a>
+          <a data-g="https://duckduckgo.com"><div class="ico">D</div>DuckDuckGo</a>
+          <a data-g="https://www.youtube.com"><div class="ico">Y</div>YouTube</a>
+          <a data-g="https://en.wikipedia.org"><div class="ico">W</div>Wikipedia</a>
+          <a data-g="https://www.reddit.com"><div class="ico">R</div>Reddit</a>
+          <a data-g="https://chat.openai.com"><div class="ico">C</div>ChatGPT</a>
+          <a data-g="https://github.com"><div class="ico">G</div>GitHub</a>
+          <a data-g="https://www.twitch.tv"><div class="ico">T</div>Twitch</a>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- Hidden resource search (shows when unlocked) -->
@@ -389,10 +462,17 @@ async function hasValidKey() {
   const k = localStorage.getItem('ss.k');
   if (!k) return false;
   try {
-    const r = await fetch('/k/v', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ k }) });
+    const r = await fetch('/k/v', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ k, fp: deviceFP() }) });
     const j = await r.json();
-    if (j.ok) return true;
+    if (j.ok) {
+      if (j.exp) localStorage.setItem('ss.exp', String(j.exp));
+      if (j.label) localStorage.setItem('ss.label', j.label);
+      return true;
+    }
+    if (j.reason === 'device mismatch') return 'device';
     localStorage.removeItem('ss.k');
+    localStorage.removeItem('ss.exp');
+    localStorage.removeItem('ss.label');
     return false;
   } catch { return false; }
 }
@@ -403,16 +483,25 @@ document.getElementById('kf').addEventListener('submit', async (ev) => {
   const errEl = document.getElementById('ke');
   errEl.style.display = 'none';
   try {
-    const r = await fetch('/k/v', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ k }) });
+    const r = await fetch('/k/v', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ k, fp: deviceFP() }) });
     const j = await r.json();
     if (j.ok) {
       localStorage.setItem('ss.k', k);
+      if (j.exp) localStorage.setItem('ss.exp', String(j.exp));
+      if (j.label) localStorage.setItem('ss.label', j.label);
       showPane('url');
       setTimeout(()=>address.focus(),50);
       try { await loadEngine(); } catch (e) { console.warn(e); }
+      updateAccountInfo();
+    } else if (j.reason === 'device mismatch') {
+      errEl.style.display = 'block';
+      errEl.textContent = 'This code is locked to a different device.';
+    } else if (j.reason === 'expired') {
+      errEl.style.display = 'block';
+      errEl.textContent = 'This code has expired.';
     } else {
       errEl.style.display = 'block';
-      errEl.textContent = 'Invalid or expired code.';
+      errEl.textContent = 'Invalid code.';
     }
   } catch (err) {
     errEl.style.display = 'block';
@@ -423,14 +512,20 @@ document.getElementById('kf').addEventListener('submit', async (ev) => {
 async function showPrompt() {
   promptEl.classList.add('on');
   const ok = await hasValidKey();
-  if (!ok) {
-    showPane('key');
-    setTimeout(()=>document.getElementById('ki').focus(),50);
+  if (ok === true) {
+    showPane('url');
+    setTimeout(()=>address.focus(),50);
+    try { await loadEngine(); } catch (e) { console.warn(e); }
+    updateAccountInfo();
     return;
   }
-  showPane('url');
-  setTimeout(()=>address.focus(),50);
-  try { await loadEngine(); } catch (e) { console.warn(e); }
+  showPane('key');
+  setTimeout(()=>{
+    const ki = document.getElementById('ki');
+    if (ki) ki.focus();
+    const ke = document.getElementById('ke');
+    if (ok === 'device' && ke) { ke.style.display = 'block'; ke.textContent = 'This code is locked to a different device.'; }
+  }, 50);
 }
 function hidePrompt() { promptEl.classList.remove('on'); }
 
@@ -460,71 +555,229 @@ form.addEventListener("submit", async (event) => {
 		throw err;
 	}
 	const url = search(address.value, searchEngine.value);
-	const frame = document.getElementById("ss-frame");
-	const wispUrl = (location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + "/w/";
-	if ((await connection.getTransport()) !== "/e/index.mjs") {
-		await connection.setTransport("/e/index.mjs", [{ wisp: wispUrl }]);
-	}
-	frame.src = __ss_cfg.prefix + __ss_cfg.encodeUrl(url);
+	await openInActiveTab(url);
 	hidePrompt();
 	setTimeout(() => document.documentElement.classList.add('s'), 100);
 });
 
-// Browser-chrome controls
-(function(){
-  const $=q=>document.querySelector(q);
-  const frame=$('#ss-frame');
-  const addr=$('#addr');
-  const tabttl=$('#tabttl');
-  const fav=$('#fav');
+// === Multi-tab system ===
+const tabsEl = document.getElementById('tabs');
+const newtabBtn = document.getElementById('newtab');
+const ib = document.getElementById('ib');
+const emptyEl = document.getElementById('empty');
+const addrInp = document.getElementById('addr');
+let tabs = [];
+let activeTabId = null;
+let tabCounter = 0;
 
-  addr.addEventListener('keydown',ev=>{
-    if(ev.key==='Enter'){
-      address.value=addr.value;
-      form.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));
+function newTab(url) {
+  const id = ++tabCounter;
+  const pane = document.createElement('div');
+  pane.className = 'pane';
+  pane.dataset.tabId = String(id);
+  const iframe = document.createElement('iframe');
+  iframe.allow = 'fullscreen *; clipboard-read; clipboard-write; autoplay; encrypted-media; camera; microphone; geolocation';
+  iframe.referrerPolicy = 'same-origin';
+  iframe.allowFullscreen = true;
+  pane.appendChild(iframe);
+  ib.appendChild(pane);
+
+  const tabEl = document.createElement('div');
+  tabEl.className = 'tab';
+  tabEl.dataset.tabId = String(id);
+  tabEl.innerHTML = '<div class="fav"></div><div class="ttl">New tab</div><div class="x" title="Close">×</div>';
+  tabsEl.insertBefore(tabEl, newtabBtn);
+
+  const tab = { id, el: tabEl, pane, iframe, url: url || null, title: 'New tab', favicon: null };
+  tabs.push(tab);
+
+  tabEl.addEventListener('click', (ev) => {
+    if (ev.target.classList.contains('x')) {
+      closeTab(id);
+    } else {
+      activateTab(id);
     }
   });
-  addr.addEventListener('focus',()=>addr.select());
 
-  $('#back').addEventListener('click',()=>{try{frame.contentWindow.history.back()}catch{}});
-  $('#fwd').addEventListener('click',()=>{try{frame.contentWindow.history.forward()}catch{}});
-  $('#rel').addEventListener('click',()=>{try{frame.contentWindow.location.reload()}catch{}});
-  $('#home').addEventListener('click',()=>{document.documentElement.classList.remove('s');frame.src='about:blank';});
-  $('#tabx').addEventListener('click',()=>{document.documentElement.classList.remove('s');frame.src='about:blank';});
+  iframe.addEventListener('load', () => onIframeLoad(tab));
 
-  frame.addEventListener('load',()=>{
-    try{
-      const loc=frame.contentWindow.location.href;
-      const prefix=__ss_cfg.prefix;
-      const i=loc.indexOf(prefix);
-      if(i>=0){
-        const enc=loc.slice(i+prefix.length).split('#')[0].split('?')[0];
-        try{
-          const real=__ss_cfg.decodeUrl(enc);
-          if(document.activeElement!==addr)addr.value=real;
-          const t=frame.contentDocument&&frame.contentDocument.title;
-          tabttl.textContent=t||new URL(real).hostname;
-          try{document.title=t||'Stats Sense';}catch{}
-          try{
-            const links=frame.contentDocument.querySelectorAll('link[rel~="icon"]');
-            if(links.length){
-              const href=links[links.length-1].getAttribute('href');
-              if(href){
-                const abs=new URL(href,real).toString();
-                const prox=location.origin+prefix+__ss_cfg.encodeUrl(abs);
-                fav.style.background=`#fff url(${prox}) center/cover no-repeat`;
-              }
-            }
-          }catch{}
-        }catch{}
+  activateTab(id);
+  if (url) navigateInTab(tab, url);
+  return tab;
+}
+
+function closeTab(id) {
+  const idx = tabs.findIndex(t => t.id === id);
+  if (idx < 0) return;
+  const tab = tabs[idx];
+  tab.el.remove();
+  tab.pane.remove();
+  tabs.splice(idx, 1);
+  if (tabs.length === 0) {
+    activeTabId = null;
+    emptyEl.style.display = 'grid';
+    addrInp.value = '';
+  } else {
+    activateTab(tabs[Math.min(idx, tabs.length - 1)].id);
+  }
+}
+
+function activateTab(id) {
+  activeTabId = id;
+  tabs.forEach(t => {
+    t.el.classList.toggle('active', t.id === id);
+    t.pane.classList.toggle('active', t.id === id);
+  });
+  const t = tabs.find(x => x.id === id);
+  if (t) {
+    addrInp.value = t.url || '';
+    document.title = t.title || 'Stats Sense';
+    emptyEl.style.display = 'none';
+  }
+}
+
+async function navigateInTab(tab, url) {
+  try { await loadEngine(); await registerSW(); } catch (e) { console.warn(e); return; }
+  const wispUrl = (location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + "/w/";
+  if ((await connection.getTransport()) !== "/e/index.mjs") {
+    await connection.setTransport("/e/index.mjs", [{ wisp: wispUrl }]);
+  }
+  tab.url = url;
+  tab.iframe.src = __ss_cfg.prefix + __ss_cfg.encodeUrl(url);
+  if (activeTabId === tab.id) addrInp.value = url;
+}
+
+function onIframeLoad(tab) {
+  try {
+    const loc = tab.iframe.contentWindow.location.href;
+    const prefix = __ss_cfg.prefix;
+    const i = loc.indexOf(prefix);
+    if (i < 0) return;
+    const enc = loc.slice(i + prefix.length).split('#')[0].split('?')[0];
+    const real = __ss_cfg.decodeUrl(enc);
+    tab.url = real;
+    const t = (tab.iframe.contentDocument && tab.iframe.contentDocument.title) || new URL(real).hostname;
+    tab.title = t;
+    tab.el.querySelector('.ttl').textContent = t;
+    if (activeTabId === tab.id) {
+      if (document.activeElement !== addrInp) addrInp.value = real;
+      document.title = t;
+    }
+    const links = tab.iframe.contentDocument.querySelectorAll('link[rel~="icon"]');
+    if (links.length) {
+      const href = links[links.length - 1].getAttribute('href');
+      if (href) {
+        const abs = new URL(href, real).toString();
+        const prox = location.origin + prefix + __ss_cfg.encodeUrl(abs);
+        tab.el.querySelector('.fav').style.background = `#fff url(${prox}) center/cover no-repeat`;
       }
-    }catch{}
-  });
+    }
+  } catch {}
+}
 
-  window.addEventListener('keydown',ev=>{
-    if((ev.ctrlKey||ev.metaKey)&&(ev.key==='l'||ev.key==='L')){ev.preventDefault();addr.focus();}
+async function openInActiveTab(url) {
+  let tab = tabs.find(t => t.id === activeTabId);
+  if (!tab) tab = newTab();
+  await navigateInTab(tab, url);
+}
+
+newtabBtn.addEventListener('click', () => { newTab(); emptyEl.style.display = 'grid'; });
+document.getElementById('back').addEventListener('click', () => { const t = tabs.find(x => x.id === activeTabId); if (t) try { t.iframe.contentWindow.history.back(); } catch {} });
+document.getElementById('fwd').addEventListener('click', () => { const t = tabs.find(x => x.id === activeTabId); if (t) try { t.iframe.contentWindow.history.forward(); } catch {} });
+document.getElementById('rel').addEventListener('click', () => { const t = tabs.find(x => x.id === activeTabId); if (t) try { t.iframe.contentWindow.location.reload(); } catch {} });
+document.getElementById('home').addEventListener('click', () => { document.documentElement.classList.remove('s'); });
+
+addrInp.addEventListener('keydown', ev => {
+  if (ev.key === 'Enter') {
+    const url = window.search ? window.search(addrInp.value, 'https://duckduckgo.com/?q=%s') : addrInp.value;
+    openInActiveTab(url);
+  }
+});
+addrInp.addEventListener('focus', () => addrInp.select());
+
+document.getElementById('empty-form').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const v = document.getElementById('empty-input').value;
+  const url = window.search ? window.search(v, 'https://duckduckgo.com/?q=%s') : v;
+  openInActiveTab(url);
+});
+
+document.querySelectorAll('.ib .empty .grid a').forEach(a => {
+  a.addEventListener('click', ev => {
+    ev.preventDefault();
+    openInActiveTab(a.dataset.g);
   });
-})();
+});
+
+// === Account menu ===
+const acctBtn = document.getElementById('acct');
+const acctMenu = document.getElementById('acctmenu');
+acctBtn.addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  acctMenu.classList.toggle('on');
+  updateAccountInfo();
+});
+document.addEventListener('click', (ev) => {
+  if (!acctMenu.contains(ev.target) && ev.target !== acctBtn) acctMenu.classList.remove('on');
+});
+document.getElementById('new-tab-btn').addEventListener('click', () => { acctMenu.classList.remove('on'); newTab(); emptyEl.style.display = 'grid'; });
+document.getElementById('toggle-fs').addEventListener('click', async () => {
+  acctMenu.classList.remove('on');
+  if (document.fullscreenElement) await document.exitFullscreen();
+  else await document.documentElement.requestFullscreen();
+});
+document.getElementById('signout-btn').addEventListener('click', () => {
+  localStorage.removeItem('ss.k');
+  localStorage.removeItem('ss.exp');
+  localStorage.removeItem('ss.label');
+  location.reload();
+});
+
+function formatTimeLeft(secs) {
+  if (secs <= 0) return 'Expired';
+  const d = Math.floor(secs / 86400);
+  const h = Math.floor((secs % 86400) / 3600);
+  const m = Math.floor((secs % 3600) / 60);
+  const parts = [];
+  if (d) parts.push(d + 'd');
+  if (h) parts.push(h + 'h');
+  if (m || !parts.length) parts.push(m + 'm');
+  return parts.join(' ');
+}
+
+function updateAccountInfo() {
+  const exp = Number(localStorage.getItem('ss.exp') || 0);
+  const lbl = localStorage.getItem('ss.label') || 'User';
+  const now = Math.floor(Date.now() / 1000);
+  const left = exp - now;
+  document.getElementById('time-left').textContent = formatTimeLeft(left);
+  document.getElementById('exp-at').textContent = exp ? new Date(exp * 1000).toLocaleString() : '—';
+  document.getElementById('who-lbl').textContent = lbl || 'User';
+  document.getElementById('who-sub').textContent = exp ? 'Access expires' : 'No active key';
+  const initial = (lbl || 'U').charAt(0).toUpperCase();
+  acctBtn.textContent = initial;
+  document.getElementById('av').textContent = initial;
+}
+setInterval(updateAccountInfo, 10000);
+updateAccountInfo();
+
+window.addEventListener('keydown', ev => {
+  if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'l' || ev.key === 'L')) { ev.preventDefault(); addrInp.focus(); }
+  if ((ev.ctrlKey || ev.metaKey) && ev.key === 't') { ev.preventDefault(); newTab(); emptyEl.style.display = 'grid'; }
+  if ((ev.ctrlKey || ev.metaKey) && ev.key === 'w') { ev.preventDefault(); if (activeTabId) closeTab(activeTabId); }
+});
+
+// === Device fingerprint ===
+function deviceFP() {
+  const parts = [
+    navigator.userAgent, screen.width + 'x' + screen.height, screen.colorDepth,
+    navigator.language, navigator.hardwareConcurrency || 0,
+    Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.platform || '',
+    navigator.deviceMemory || 0
+  ];
+  return parts.join('|');
+}
+window.deviceFP = deviceFP;
 </script>
 </body>
 </html>
