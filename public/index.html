@@ -521,7 +521,7 @@ async function loadEngine() {
   // these come from loaded scripts:
   registerSW = window.registerSW;
   search = window.search;
-  connection = new BareMux.BareMuxConnection(CDN + 'bm.worker.js');
+  connection = new BareMux.BareMuxConnection('/t/worker.js');
   _scriptsLoaded = true;
 }
 
