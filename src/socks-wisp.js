@@ -102,34 +102,51 @@ function handle(ws) {
 				const cf = Packets.connectPacketParser(frame.payload);
 
 				if (cf.streamType === Types.STREAM_TYPE.TCP) {
+					// Register the stream IMMEDIATELY so DATA frames arriving mid-CONNECT
+					// aren't dropped. Buffer writes until the socket is ready.
+					const streamRec = { client: null, buffer: 127, type: "tcp", pending: [], _bytesIn: 0, _bytesOut: 0, _openedAt: Date.now() };
+					connections.set(frame.streamID, streamRec);
+
 					let client;
 					try {
 						client = await openTcp(cf.hostname, cf.port);
-						console.log(`[wisp] OPEN ${cf.hostname}:${cf.port}`);
+						console.log(`[wisp] OPEN ${cf.hostname}:${cf.port} queued=${streamRec.pending.length}`);
 					} catch (err) {
 						console.error(`[wisp] CONNECT FAIL ${cf.hostname}:${cf.port} -> ${err.message} (code=${err.code || "n/a"})`);
 						ws.send(Packets.closePacketMaker(frame, 0x03));
+						connections.delete(frame.streamID);
 						return;
 					}
-					let bytesIn = 0, bytesOut = 0, openedAt = Date.now();
-					connections.set(frame.streamID, { client, buffer: 127, type: "tcp" });
+					if (!connections.has(frame.streamID)) {
+						// stream was closed while we were connecting
+						try { client.destroy(); } catch {}
+						return;
+					}
+					streamRec.client = client;
+					// Flush any queued writes that arrived before the socket was ready
+					for (const buf of streamRec.pending) {
+						client.write(buf);
+						streamRec._bytesOut += buf.length;
+					}
+					streamRec.pending = null;
+
 					client.on("data", (chunk) => {
-						bytesIn += chunk.length;
+						streamRec._bytesIn += chunk.length;
 						ws.send(Packets.dataPacketMaker(frame, chunk));
 					});
 					client.on("error", (err) => {
-						console.error(`[wisp] SOCKET ERR ${cf.hostname}:${cf.port} in=${bytesIn} out=${bytesOut} age=${Date.now()-openedAt}ms -> ${err.message}`);
+						console.error(`[wisp] SOCKET ERR ${cf.hostname}:${cf.port} in=${streamRec._bytesIn} out=${streamRec._bytesOut} age=${Date.now()-streamRec._openedAt}ms -> ${err.message}`);
 						ws.send(Packets.closePacketMaker(frame, 0x03));
 						connections.delete(frame.streamID);
 					});
 					client.on("close", () => {
-						console.log(`[wisp] CLOSE ${cf.hostname}:${cf.port} in=${bytesIn} out=${bytesOut} age=${Date.now()-openedAt}ms`);
+						console.log(`[wisp] CLOSE ${cf.hostname}:${cf.port} in=${streamRec._bytesIn} out=${streamRec._bytesOut} age=${Date.now()-streamRec._openedAt}ms`);
 						if (connections.get(frame.streamID)) {
 							ws.send(Packets.closePacketMaker(frame, 0x02));
 							connections.delete(frame.streamID);
 						}
 					});
-					client.on("end", () => console.log(`[wisp] END ${cf.hostname}:${cf.port} in=${bytesIn} out=${bytesOut}`));
+					client.on("end", () => console.log(`[wisp] END ${cf.hostname}:${cf.port} in=${streamRec._bytesIn} out=${streamRec._bytesOut}`));
 				} else if (cf.streamType === Types.STREAM_TYPE.UDP) {
 					let host = cf.hostname;
 					let iplevel = net.isIP(host);
@@ -165,10 +182,12 @@ function handle(ws) {
 				const stream = connections.get(frame.streamID);
 				if (!stream) return;
 				if (stream.type === "tcp") {
-					const ok = stream.client.write(frame.payload);
-					stream._bytesOut = (stream._bytesOut || 0) + frame.payload.length;
-					if ((stream._bytesOut < 4000) || stream._bytesOut % 50000 < frame.payload.length) {
-						console.log(`[wisp] WRITE stream=${frame.streamID} bytes=${frame.payload.length} totalOut=${stream._bytesOut} writable=${stream.client.writable} destroyed=${stream.client.destroyed} ok=${ok}`);
+					if (stream.client) {
+						stream.client.write(frame.payload);
+						stream._bytesOut += frame.payload.length;
+					} else {
+						// socket not open yet — queue
+						stream.pending.push(frame.payload);
 					}
 					stream.buffer--;
 					if (stream.buffer === 0) {
