@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { hostname } from "node:os";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import express from "express";
 import wisp from "wisp-server-node";
 
@@ -41,7 +42,43 @@ function sendJS(res, buf, cache = "no-store") {
 	res.end(buf);
 }
 
+// === access key system (stateless HMAC) ===
+const SECRET = process.env.PROXY_SECRET || randomBytes(32).toString("hex");
+const ADMIN_PATH = process.env.ADMIN_PATH || "panel-" + createHmac("sha256", SECRET).update("admin").digest("hex").slice(0, 16);
+console.log(`[access] admin at /${ADMIN_PATH}`);
+
+function hmacSig(payload) {
+	return createHmac("sha256", SECRET).update(payload).digest("base64url").slice(0, 16);
+}
+
+function genKey(durationDays, label) {
+	const id = randomBytes(5).toString("base64url");
+	const exp = Math.floor(Date.now() / 1000) + durationDays * 86400;
+	const lbl = (label || "").slice(0, 32);
+	const payload = `${id}.${exp}.${lbl}`;
+	const sig = hmacSig(payload);
+	return `${payload}.${sig}`;
+}
+
+function verifyKey(key) {
+	if (!key || typeof key !== "string") return { ok: false, reason: "no key" };
+	const parts = key.split(".");
+	if (parts.length !== 4) return { ok: false, reason: "malformed" };
+	const [id, exp, lbl, sig] = parts;
+	const expected = hmacSig(`${id}.${exp}.${lbl}`);
+	try {
+		const a = Buffer.from(sig, "base64url");
+		const b = Buffer.from(expected, "base64url");
+		if (a.length !== b.length || !timingSafeEqual(a, b)) return { ok: false, reason: "bad sig" };
+	} catch { return { ok: false, reason: "bad sig" }; }
+	const expNum = Number(exp);
+	if (!Number.isFinite(expNum)) return { ok: false, reason: "bad exp" };
+	if (Math.floor(Date.now() / 1000) > expNum) return { ok: false, reason: "expired" };
+	return { ok: true, exp: expNum, label: lbl };
+}
+
 const app = express();
+app.use(express.json({ limit: "32kb" }));
 
 // Serve our Stats Sense frontend first
 app.use(express.static("./public", {
@@ -95,6 +132,99 @@ app.get("/t/worker.js", (_req, res) => sendJS(res, bmWorker, "public, max-age=36
 // Other baremux files served as-is
 app.use("/t/", express.static(baremuxPath));
 app.use("/e/", express.static(epoxyPath));
+
+// === access key API ===
+// Validate a key (public endpoint, called by frontend)
+app.post("/k/v", (req, res) => {
+	const key = (req.body && req.body.k) || "";
+	const result = verifyKey(key);
+	res.setHeader("Cache-Control", "no-store");
+	res.json(result);
+});
+
+// === admin panel ===
+// Access via /ADMIN_PATH?pw=<admin secret>
+function checkAdmin(req) {
+	const pw = (req.query.pw || req.body?.pw || "");
+	const expected = createHmac("sha256", SECRET).update("admin-pw").digest("base64url").slice(0, 24);
+	try {
+		const a = Buffer.from(String(pw), "utf8");
+		const b = Buffer.from(expected, "utf8");
+		if (a.length !== b.length) return false;
+		return timingSafeEqual(a, b);
+	} catch { return false; }
+}
+
+app.get(`/${ADMIN_PATH}`, (req, res) => {
+	if (!checkAdmin(req)) {
+		res.status(404).sendFile(join(process.cwd(), "public/404.html"));
+		return;
+	}
+	res.setHeader("Content-Type", "text/html; charset=utf-8");
+	res.setHeader("Cache-Control", "no-store");
+	res.end(adminHtml());
+});
+
+app.post(`/${ADMIN_PATH}/gen`, (req, res) => {
+	if (!checkAdmin(req)) { res.status(404).json({ error: "nope" }); return; }
+	const days = Math.max(1, Math.min(3650, parseInt(req.body?.days || "7", 10) || 7));
+	const label = String(req.body?.label || "").slice(0, 32);
+	const count = Math.max(1, Math.min(100, parseInt(req.body?.count || "1", 10) || 1));
+	const keys = [];
+	for (let i = 0; i < count; i++) keys.push(genKey(days, label));
+	res.json({ keys, days, label, expiresAt: new Date(Date.now() + days * 86400 * 1000).toISOString() });
+});
+
+function adminHtml() {
+	const pwPlaceholder = "the value you passed as ?pw=";
+	return `<!doctype html><html><head><meta charset="utf-8"><title>Access Panel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f172a;color:#e2e8f0;font:14px/1.55 system-ui,sans-serif;padding:40px 20px;min-height:100vh}
+.w{max-width:720px;margin:0 auto}
+h1{margin:0 0 6px;font-size:24px;font-weight:600}
+p{margin:0 0 24px;color:#94a3b8}
+form{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:20px;display:grid;gap:12px;margin-bottom:24px}
+label{font-size:12px;color:#94a3b8;display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+input,select{width:100%;padding:8px 12px;background:#0f172a;border:1px solid #334155;border-radius:6px;color:#e2e8f0;font:14px system-ui,sans-serif;outline:none}
+input:focus,select:focus{border-color:#3b82f6}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+button{padding:10px 20px;background:#3b82f6;color:#fff;border:0;border-radius:6px;font:600 14px system-ui,sans-serif;cursor:pointer}
+button:hover{background:#2563eb}
+.out{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:16px;min-height:40px;font:13px/1.6 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;color:#cbd5e1}
+.out .k{background:#0f172a;padding:8px 10px;border-radius:4px;display:block;margin:2px 0;cursor:copy}
+.out .k:hover{background:#334155;color:#fff}
+.meta{color:#64748b;font-size:12px;margin-top:8px}
+</style></head><body><div class="w">
+<h1>Access Panel</h1>
+<p>Generate keys. Users paste one at the unlock prompt to activate the service.</p>
+<form id="f">
+<div><label>Duration (days)</label><select name="days"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="365">1 year</option><option value="3650">10 years</option></select></div>
+<div class="row">
+<div><label>Label (optional)</label><input name="label" placeholder="e.g. alex" maxlength="32"></div>
+<div><label>How many</label><input name="count" type="number" min="1" max="100" value="1"></div>
+<div style="display:flex;align-items:flex-end"><button type="submit">Generate</button></div>
+</div>
+</form>
+<div class="out" id="out">Keys will appear here.</div>
+<p class="meta">Admin path: this URL · Keep ?pw secret · Keys are stateless HMAC — no database, survive restarts.</p>
+</div>
+<script>
+const pw = new URLSearchParams(location.search).get('pw');
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const r = await fetch(location.pathname + '/gen?pw=' + encodeURIComponent(pw), {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({ days: fd.get('days'), label: fd.get('label'), count: fd.get('count'), pw })
+  });
+  const j = await r.json();
+  const out = document.getElementById('out');
+  if (j.error) { out.textContent = 'error: ' + j.error; return; }
+  out.innerHTML = j.keys.map(k => '<span class="k" onclick="navigator.clipboard.writeText(this.textContent)">' + k + '</span>').join('') + '<div class="meta">Expires ' + new Date(j.expiresAt).toLocaleString() + ' · click to copy</div>';
+});
+</script>
+</body></html>`;
+}
 
 // Hide UV internals from the old paths — return 404 so scanners that look
 // for /uv/* get nothing

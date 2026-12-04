@@ -371,10 +371,65 @@ async function loadEngine() {
 }
 
 const promptEl = document.getElementById('prompt');
+const urlPane = promptEl.querySelector('.box');
+
+// Build the key-entry pane next to the url pane
+const keyPane = document.createElement('div');
+keyPane.className = 'box';
+keyPane.style.display = 'none';
+keyPane.innerHTML = '<h3>Enter access code</h3><p>Paste the code you were given to continue.</p><form class="f" id="kf"><input id="ki" type="text" placeholder="access code" autocomplete="off" spellcheck="false"><button type="submit">Unlock</button></form><p id="ke" style="display:none;color:#b91c1c;font-size:12px;margin-top:8px"></p>';
+promptEl.appendChild(keyPane);
+
+function showPane(which) {
+  urlPane.style.display = which === 'url' ? '' : 'none';
+  keyPane.style.display = which === 'key' ? '' : 'none';
+}
+
+async function hasValidKey() {
+  const k = localStorage.getItem('ss.k');
+  if (!k) return false;
+  try {
+    const r = await fetch('/k/v', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ k }) });
+    const j = await r.json();
+    if (j.ok) return true;
+    localStorage.removeItem('ss.k');
+    return false;
+  } catch { return false; }
+}
+
+document.getElementById('kf').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const k = document.getElementById('ki').value.trim();
+  const errEl = document.getElementById('ke');
+  errEl.style.display = 'none';
+  try {
+    const r = await fetch('/k/v', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ k }) });
+    const j = await r.json();
+    if (j.ok) {
+      localStorage.setItem('ss.k', k);
+      showPane('url');
+      setTimeout(()=>address.focus(),50);
+      try { await loadEngine(); } catch (e) { console.warn(e); }
+    } else {
+      errEl.style.display = 'block';
+      errEl.textContent = 'Invalid or expired code.';
+    }
+  } catch (err) {
+    errEl.style.display = 'block';
+    errEl.textContent = 'Could not verify. Try again.';
+  }
+});
+
 async function showPrompt() {
   promptEl.classList.add('on');
+  const ok = await hasValidKey();
+  if (!ok) {
+    showPane('key');
+    setTimeout(()=>document.getElementById('ki').focus(),50);
+    return;
+  }
+  showPane('url');
   setTimeout(()=>address.focus(),50);
-  // Lazy-load the engine the first time the user shows intent to use it
   try { await loadEngine(); } catch (e) { console.warn(e); }
 }
 function hidePrompt() { promptEl.classList.remove('on'); }
