@@ -767,7 +767,7 @@ function setLoading(on) { if (tabLoad) tabLoad.classList.toggle('on', !!on); }
 
 // Transparently route hostile sites through proxy-friendly frontends.
 // YT mirrors rotate; piped.video is CF-free. Swap mirror here if one dies.
-const YT_MIRROR = 'https://invidious.nerdvpn.de';
+const YT_MIRROR = 'https://iv.ggtyler.dev';
 function rewriteUrl(url) {
   try {
     const u = new URL(url);
