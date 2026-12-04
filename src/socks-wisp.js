@@ -164,8 +164,11 @@ function handle(ws) {
 				const stream = connections.get(frame.streamID);
 				if (!stream) return;
 				if (stream.type === "tcp") {
-					stream.client.write(frame.payload);
+					const ok = stream.client.write(frame.payload);
 					stream._bytesOut = (stream._bytesOut || 0) + frame.payload.length;
+					if ((stream._bytesOut < 4000) || stream._bytesOut % 50000 < frame.payload.length) {
+						console.log(`[wisp] WRITE stream=${frame.streamID} bytes=${frame.payload.length} totalOut=${stream._bytesOut} writable=${stream.client.writable} destroyed=${stream.client.destroyed} ok=${ok}`);
+					}
 					stream.buffer--;
 					if (stream.buffer === 0) {
 						stream.buffer = 127;
