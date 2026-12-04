@@ -431,11 +431,12 @@ function loadScript(src) {
 
 async function loadEngine() {
   if (_scriptsLoaded) return;
-  await loadScript('/t/index.js');
-  await loadScript('/assets/app.js');
-  await loadScript('/assets/cfg.js');
-  await loadScript('register-sw.js');
-  await loadScript('search.js');
+  const v = '?v=' + Date.now();
+  await loadScript('/t/index.js' + v);
+  await loadScript('/assets/app.js' + v);
+  await loadScript('/assets/cfg.js' + v);
+  await loadScript('/register-sw.js' + v);
+  await loadScript('/search.js' + v);
   // these come from loaded scripts:
   registerSW = window.registerSW;
   search = window.search;

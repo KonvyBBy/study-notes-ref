@@ -144,8 +144,8 @@ app.get("/assets/cfg.js", (_req, res) => sendJS(res, assets.config));
 // rename the global BareMux → __ss_BM so Blankout can't match on it.
 const bmIndex = scrub(await readFile(join(baremuxPath, "index.js")));
 const bmWorker = scrub(await readFile(join(baremuxPath, "worker.js")));
-app.get("/t/index.js", (_req, res) => sendJS(res, bmIndex, "public, max-age=3600"));
-app.get("/t/worker.js", (_req, res) => sendJS(res, bmWorker, "public, max-age=3600"));
+app.get("/t/index.js", (_req, res) => sendJS(res, bmIndex, "no-store"));
+app.get("/t/worker.js", (_req, res) => sendJS(res, bmWorker, "no-store"));
 // Other baremux files served as-is
 app.use("/t/", express.static(baremuxPath));
 app.use("/e/", express.static(epoxyPath));
