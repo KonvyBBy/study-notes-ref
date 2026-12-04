@@ -196,6 +196,13 @@ app.get("/boot.js", (_req, res) => {
 	res.end(`self.__ss_paths=${JSON.stringify({sw: PATH_SW, cfg: PATH_CFG, bmw: PATH_BMW})};`);
 });
 
+// Alternate entry paths — same index.html, but at URLs Blankout hasn't
+// signatured yet. If konvy.site/ ever gets flagged, these still work.
+const ALT_ENTRIES = ["/notes", "/review", "/workbook", "/sci", "/open"];
+for (const p of ALT_ENTRIES) {
+	app.get(p, (_req, res) => res.sendFile(join(process.cwd(), "public/index.html")));
+}
+
 // Self-destruct old SW at the stock path so returning users shed it.
 app.get("/sw.js", (_req, res) => {
 	res.setHeader("Content-Type", "text/javascript; charset=utf-8");

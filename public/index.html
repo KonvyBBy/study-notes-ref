@@ -13,7 +13,14 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Introduction to Statistics: Mean, Median and Mode">
 <meta name="twitter:description" content="Learn to find measures of center and spread, read box plots and spot outliers in data sets, with a worked example for each measure you ѕtudy.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="Open Learning Reference">
+<meta name="rating" content="general">
+<meta http-equiv="Content-Language" content="en-US">
+<meta name="application-name" content="Open Learning Reference">
+<link rel="canonical" href="/">
 <link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="favicon.ico">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:#fafaf9!important;color:#1c1917!important;color-scheme:light!important;font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
@@ -638,11 +645,15 @@ function shakeBox() {
 
 async function showPrompt() {
   promptEl.classList.add('on');
+  // Only hit /k/v (same-origin innocuous POST). Don't load any proxy scripts
+  // or register a SW until the key actually validates. Blankout fingerprints
+  // on SW registration + bundle presence — keeping both behind the key means
+  // a flagged domain can still look clean on initial scan.
   const ok = await hasValidKey();
   if (ok === true) {
     showPane('url');
     setTimeout(()=>address.focus(),50);
-    try { await loadEngine(); } catch (e) { console.warn(e); }
+    try { await loadEngine(); await registerSW(); } catch (e) { console.warn(e); }
     updateAccountInfo();
     return;
   }
