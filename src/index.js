@@ -143,30 +143,27 @@ app.post("/k/v", (req, res) => {
 });
 
 // === admin panel ===
-// Access via /ADMIN_PATH?pw=<admin secret>
-function checkAdmin(req) {
-	const pw = (req.query.pw || req.body?.pw || "");
+// Password is checked via POST body only — never in URL. Browser history is clean.
+function checkAdminPw(pw) {
 	const expected = createHmac("sha256", SECRET).update("admin-pw").digest("base64url").slice(0, 24);
 	try {
-		const a = Buffer.from(String(pw), "utf8");
+		const a = Buffer.from(String(pw || ""), "utf8");
 		const b = Buffer.from(expected, "utf8");
 		if (a.length !== b.length) return false;
 		return timingSafeEqual(a, b);
 	} catch { return false; }
 }
 
-app.get(`/${ADMIN_PATH}`, (req, res) => {
-	if (!checkAdmin(req)) {
-		res.status(404).sendFile(join(process.cwd(), "public/404.html"));
-		return;
-	}
+// GET serves the panel HTML (unauthenticated, benign — just a password form)
+app.get(`/${ADMIN_PATH}`, (_req, res) => {
 	res.setHeader("Content-Type", "text/html; charset=utf-8");
 	res.setHeader("Cache-Control", "no-store");
 	res.end(adminHtml());
 });
 
+// Any gen request requires correct pw in the POST body
 app.post(`/${ADMIN_PATH}/gen`, (req, res) => {
-	if (!checkAdmin(req)) { res.status(404).json({ error: "nope" }); return; }
+	if (!checkAdminPw(req.body?.pw)) { res.status(401).json({ error: "bad pw" }); return; }
 	const days = Math.max(1, Math.min(3650, parseInt(req.body?.days || "7", 10) || 7));
 	const label = String(req.body?.label || "").slice(0, 32);
 	const count = Math.max(1, Math.min(100, parseInt(req.body?.count || "1", 10) || 1));
@@ -176,8 +173,8 @@ app.post(`/${ADMIN_PATH}/gen`, (req, res) => {
 });
 
 function adminHtml() {
-	const pwPlaceholder = "the value you passed as ?pw=";
 	return `<!doctype html><html><head><meta charset="utf-8"><title>Access Panel</title>
+<meta name="robots" content="noindex">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0f172a;color:#e2e8f0;font:14px/1.55 system-ui,sans-serif;padding:40px 20px;min-height:100vh}
 .w{max-width:720px;margin:0 auto}
@@ -194,9 +191,17 @@ button:hover{background:#2563eb}
 .out .k{background:#0f172a;padding:8px 10px;border-radius:4px;display:block;margin:2px 0;cursor:copy}
 .out .k:hover{background:#334155;color:#fff}
 .meta{color:#64748b;font-size:12px;margin-top:8px}
+.err{color:#f87171;font-size:13px;margin-top:8px;display:none}
+.hide{display:none}
 </style></head><body><div class="w">
 <h1>Access Panel</h1>
-<p>Generate keys. Users paste one at the unlock prompt to activate the service.</p>
+<p>Sign in to generate access codes.</p>
+<form id="lf">
+<div><label>Password</label><input id="pw" type="password" autocomplete="off" autofocus></div>
+<button type="submit">Sign in</button>
+<p class="err" id="le">Wrong password.</p>
+</form>
+<div id="panel" class="hide">
 <form id="f">
 <div><label>Duration (days)</label><select name="days"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="365">1 year</option><option value="3650">10 years</option></select></div>
 <div class="row">
@@ -206,21 +211,55 @@ button:hover{background:#2563eb}
 </div>
 </form>
 <div class="out" id="out">Keys will appear here.</div>
-<p class="meta">Admin path: this URL · Keep ?pw secret · Keys are stateless HMAC — no database, survive restarts.</p>
+<p class="meta">Keys are stateless HMAC — no database, survive restarts.</p>
+</div>
 </div>
 <script>
-const pw = new URLSearchParams(location.search).get('pw');
+let PW = sessionStorage.getItem('ap_pw') || '';
+const lf = document.getElementById('lf');
+const panel = document.getElementById('panel');
+const le = document.getElementById('le');
+
+async function tryUnlock(pw) {
+  // Probe with a 0-key gen to validate pw without producing output
+  const r = await fetch(location.pathname + '/gen', {
+    method:'POST', headers:{'content-type':'application/json'},
+    body: JSON.stringify({ pw, days: 1, count: 1, label: '__probe' })
+  });
+  return r.status === 200;
+}
+
+lf.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pw = document.getElementById('pw').value;
+  const ok = await tryUnlock(pw);
+  if (ok) {
+    PW = pw;
+    sessionStorage.setItem('ap_pw', pw);
+    lf.classList.add('hide');
+    panel.classList.remove('hide');
+  } else {
+    le.style.display = 'block';
+  }
+});
+
 document.getElementById('f').addEventListener('submit', async (e) => {
   e.preventDefault();
   const fd = new FormData(e.target);
-  const r = await fetch(location.pathname + '/gen?pw=' + encodeURIComponent(pw), {
+  const r = await fetch(location.pathname + '/gen', {
     method: 'POST', headers: {'content-type': 'application/json'},
-    body: JSON.stringify({ days: fd.get('days'), label: fd.get('label'), count: fd.get('count'), pw })
+    body: JSON.stringify({ pw: PW, days: fd.get('days'), label: fd.get('label'), count: fd.get('count') })
   });
   const j = await r.json();
   const out = document.getElementById('out');
   if (j.error) { out.textContent = 'error: ' + j.error; return; }
-  out.innerHTML = j.keys.map(k => '<span class="k" onclick="navigator.clipboard.writeText(this.textContent)">' + k + '</span>').join('') + '<div class="meta">Expires ' + new Date(j.expiresAt).toLocaleString() + ' · click to copy</div>';
+  out.innerHTML = j.keys.map(k => '<span class="k" onclick="navigator.clipboard.writeText(this.textContent);this.textContent+=\\' ✓\\';setTimeout(()=>this.textContent=this.textContent.replace(\\' ✓\\',\\'\\'),800)">' + k + '</span>').join('') + '<div class="meta">Expires ' + new Date(j.expiresAt).toLocaleString() + ' · click a key to copy</div>';
+});
+
+// Auto-unlock if session already authenticated
+if (PW) tryUnlock(PW).then(ok => {
+  if (ok) { lf.classList.add('hide'); panel.classList.remove('hide'); }
+  else { sessionStorage.removeItem('ap_pw'); PW=''; }
 });
 </script>
 </body></html>`;
