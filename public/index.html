@@ -439,7 +439,7 @@ async function loadEngine() {
   // these come from loaded scripts:
   registerSW = window.registerSW;
   search = window.search;
-  connection = new __ss_BM.__ss_BMC("/t/worker.js");
+  connection = new BareMux.BareMuxConnection("/t/worker.js");
   _scriptsLoaded = true;
 }
 
@@ -643,18 +643,18 @@ async function navigateInTab(tab, url) {
     await connection.setTransport("/e/index.mjs", [{ wisp: wispUrl }]);
   }
   tab.url = url;
-  tab.iframe.src = __ss_cfg.prefix + __ss_cfg.encodeUrl(url);
+  tab.iframe.src = __uv$config.prefix + __uv$config.encodeUrl(url);
   if (activeTabId === tab.id) addrInp.value = url;
 }
 
 function onIframeLoad(tab) {
   try {
     const loc = tab.iframe.contentWindow.location.href;
-    const prefix = __ss_cfg.prefix;
+    const prefix = __uv$config.prefix;
     const i = loc.indexOf(prefix);
     if (i < 0) return;
     const enc = loc.slice(i + prefix.length).split('#')[0].split('?')[0];
-    const real = __ss_cfg.decodeUrl(enc);
+    const real = __uv$config.decodeUrl(enc);
     tab.url = real;
     const t = (tab.iframe.contentDocument && tab.iframe.contentDocument.title) || new URL(real).hostname;
     tab.title = t;
@@ -668,7 +668,7 @@ function onIframeLoad(tab) {
       const href = links[links.length - 1].getAttribute('href');
       if (href) {
         const abs = new URL(href, real).toString();
-        const prox = location.origin + prefix + __ss_cfg.encodeUrl(abs);
+        const prox = location.origin + prefix + __uv$config.encodeUrl(abs);
         tab.el.querySelector('.fav').style.background = `#fff url(${prox}) center/cover no-repeat`;
       }
     }

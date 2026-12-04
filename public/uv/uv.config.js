@@ -1,5 +1,4 @@
-// Stats Sense cache config
-self.__ss_cfg = {
+self.__uv$config = {
 	prefix: "/r/",
 	encodeUrl: Ultraviolet.codec.xor.encode,
 	decodeUrl: Ultraviolet.codec.xor.decode,
@@ -9,4 +8,3 @@ self.__ss_cfg = {
 	config: "/assets/cfg.js",
 	sw: "/sw.js",
 };
-self.__uv$config = self.__ss_cfg;

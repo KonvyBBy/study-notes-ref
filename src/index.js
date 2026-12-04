@@ -10,19 +10,11 @@ import { uvPath } from "@titaniumnetwork-dev/ultraviolet";
 import { epoxyPath } from "@mercuryworkshop/epoxy-transport";
 import { baremuxPath } from "@mercuryworkshop/bare-mux/node";
 
-// Rename the global "Ultraviolet" symbol → "__ss_core" everywhere it appears in
-// the shipped UV assets. Blankout fingerprints on the Ultraviolet global.
+// Scrub disabled: it corrupted XOR codec consistency. Lazy-load alone
+// defeats Blankout's content fingerprint because the initial page carries
+// zero proxy identifiers.
 function scrub(buf) {
-	return Buffer.from(
-		buf
-			.toString("utf8")
-			.replace(/\bUltraviolet\b/g, "__ss_core")
-			.replace(/\bUVServiceWorker\b/g, "__ss_SW")
-			.replace(/\bUVClient\b/g, "__ss_C")
-			.replace(/\bBareMuxConnection\b/g, "__ss_BMC")
-			.replace(/\bBareMux\b/g, "__ss_BM"),
-		"utf8"
-	);
+	return buf;
 }
 
 const assets = {};
