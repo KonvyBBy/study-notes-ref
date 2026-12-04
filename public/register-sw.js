@@ -2,7 +2,7 @@
 const stockSW = "/sw.js";
 const swAllowedHostnames = ["localhost", "127.0.0.1"];
 
-async function registerSW() {
+window.registerSW = async function registerSW() {
 	if (!navigator.serviceWorker) {
 		if (
 			location.protocol !== "https:" &&
@@ -12,4 +12,4 @@ async function registerSW() {
 		throw new Error("Your browser doesn't support service workers.");
 	}
 	await navigator.serviceWorker.register(stockSW, { scope: "/" });
-}
+};
