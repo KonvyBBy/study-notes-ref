@@ -96,7 +96,6 @@ function handle(ws) {
 		try {
 			if (!Buffer.isBuffer(data) && !(data instanceof ArrayBuffer)) return;
 			const frame = Packets.wispFrameParser(Buffer.from(data));
-			console.log(`[wisp] FRAME type=${frame.type} streamID=${frame.streamID} payloadLen=${frame.payload ? frame.payload.length : 0}`);
 
 			if (frame.type === Types.PACKET_TYPE.CONNECT) {
 				const cf = Packets.connectPacketParser(frame.payload);
@@ -110,7 +109,6 @@ function handle(ws) {
 					let client;
 					try {
 						client = await openTcp(cf.hostname, cf.port);
-						console.log(`[wisp] OPEN ${cf.hostname}:${cf.port} queued=${streamRec.pending.length}`);
 					} catch (err) {
 						console.error(`[wisp] CONNECT FAIL ${cf.hostname}:${cf.port} -> ${err.message} (code=${err.code || "n/a"})`);
 						ws.send(Packets.closePacketMaker(frame, 0x03));
@@ -140,13 +138,11 @@ function handle(ws) {
 						connections.delete(frame.streamID);
 					});
 					client.on("close", () => {
-						console.log(`[wisp] CLOSE ${cf.hostname}:${cf.port} in=${streamRec._bytesIn} out=${streamRec._bytesOut} age=${Date.now()-streamRec._openedAt}ms`);
 						if (connections.get(frame.streamID)) {
 							ws.send(Packets.closePacketMaker(frame, 0x02));
 							connections.delete(frame.streamID);
 						}
 					});
-					client.on("end", () => console.log(`[wisp] END ${cf.hostname}:${cf.port} in=${streamRec._bytesIn} out=${streamRec._bytesOut}`));
 				} else if (cf.streamType === Types.STREAM_TYPE.UDP) {
 					let host = cf.hostname;
 					let iplevel = net.isIP(host);

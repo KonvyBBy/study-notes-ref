@@ -765,8 +765,24 @@ function activateTab(id) {
 const tabLoad = document.getElementById('tabload');
 function setLoading(on) { if (tabLoad) tabLoad.classList.toggle('on', !!on); }
 
-// With residential SOCKS5 upstream, real youtube.com works — no need to mirror.
-function rewriteUrl(url) { return url; }
+// Route YT through Invidious — UV can't boot YT's SPA properly, residential or not.
+const YT_MIRROR = 'https://iv.ggtyler.dev';
+function rewriteUrl(url) {
+  try {
+    const u = new URL(url);
+    const h = u.hostname.replace(/^www\./, '');
+    if (h === 'youtube.com' || h === 'm.youtube.com') {
+      return YT_MIRROR + u.pathname + u.search + u.hash;
+    }
+    if (h === 'youtu.be') {
+      return YT_MIRROR + '/watch?v=' + u.pathname.slice(1) + (u.search ? '&' + u.search.slice(1) : '') + u.hash;
+    }
+    if (h === 'twitter.com' || h === 'x.com') {
+      return 'https://nitter.net' + u.pathname + u.search + u.hash;
+    }
+    return url;
+  } catch { return url; }
+}
 
 async function navigateInTab(tab, url) {
   url = rewriteUrl(url);
