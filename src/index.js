@@ -17,7 +17,9 @@ function scrub(buf) {
 			.toString("utf8")
 			.replace(/\bUltraviolet\b/g, "__ss_core")
 			.replace(/\bUVServiceWorker\b/g, "__ss_SW")
-			.replace(/\bUVClient\b/g, "__ss_C"),
+			.replace(/\bUVClient\b/g, "__ss_C")
+			.replace(/\bBareMuxConnection\b/g, "__ss_BMC")
+			.replace(/\bBareMux\b/g, "__ss_BM"),
 		"utf8"
 	);
 }
@@ -84,7 +86,13 @@ app.get("/assets/h.js", (_req, res) => sendJS(res, assets.handler, "public, max-
 app.get("/assets/c.js", (_req, res) => sendJS(res, assets.client, "public, max-age=3600"));
 app.get("/assets/cfg.js", (_req, res) => sendJS(res, assets.config));
 
-// Baremux + Epoxy under short undercover prefixes
+// Baremux + Epoxy under short undercover prefixes. Baremux is scrubbed to
+// rename the global BareMux → __ss_BM so Blankout can't match on it.
+const bmIndex = scrub(await readFile(join(baremuxPath, "index.js")));
+const bmWorker = scrub(await readFile(join(baremuxPath, "worker.js")));
+app.get("/t/index.js", (_req, res) => sendJS(res, bmIndex, "public, max-age=3600"));
+app.get("/t/worker.js", (_req, res) => sendJS(res, bmWorker, "public, max-age=3600"));
+// Other baremux files served as-is
 app.use("/t/", express.static(baremuxPath));
 app.use("/e/", express.static(epoxyPath));
 

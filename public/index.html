@@ -317,7 +317,7 @@ html.s .chrome{display:grid}
     <div class="addr"><span class="lock">🔒</span><input id="addr" type="text" spellcheck="false" autocomplete="off"></div>
     <div class="btn" id="home" title="Home">⌂</div>
   </div>
-  <div class="ib"><iframe id="uv-frame"></iframe></div>
+  <div class="ib"><iframe id="ss-frame"></iframe></div>
 </div>
 
 <!-- Hidden resource search (shows when unlocked) -->
@@ -325,13 +325,13 @@ html.s .chrome{display:grid}
   <div class="box">
     <h3>Open resource</h3>
     <p>Paste a link or type a search query.</p>
-    <form class="f" id="uv-form">
-      <input id="uv-search-engine" value="https://duckduckgo.com/?q=%s" type="hidden">
-      <input id="uv-address" type="text" placeholder="Search or enter address" autocomplete="off" spellcheck="false">
+    <form class="f" id="ss-form">
+      <input id="ss-se" value="https://duckduckgo.com/?q=%s" type="hidden">
+      <input id="ss-address" type="text" placeholder="Search or enter address" autocomplete="off" spellcheck="false">
       <button type="submit">Open</button>
     </form>
-    <p id="uv-error" style="display:none;color:#b91c1c;font-size:12px;margin-top:8px"></p>
-    <pre id="uv-error-code" style="display:none"></pre>
+    <p id="ss-err" style="display:none;color:#b91c1c;font-size:12px;margin-top:8px"></p>
+    <pre id="ss-ec" style="display:none"></pre>
   </div>
 </div>
 
@@ -339,12 +339,12 @@ html.s .chrome{display:grid}
 <script src="search.js"></script>
 <script>
 "use strict";
-const form = document.getElementById("uv-form");
-const address = document.getElementById("uv-address");
-const searchEngine = document.getElementById("uv-search-engine");
-const error = document.getElementById("uv-error");
-const errorCode = document.getElementById("uv-error-code");
-const connection = new BareMux.BareMuxConnection("/t/worker.js");
+const form = document.getElementById("ss-form");
+const address = document.getElementById("ss-address");
+const searchEngine = document.getElementById("ss-se");
+const error = document.getElementById("ss-err");
+const errorCode = document.getElementById("ss-ec");
+const connection = new __ss_BM.__ss_BMC("/t/worker.js");
 
 // === UNLOCK TRIGGERS (any one opens the resource search) ===
 // 1. Triple-click the "Stats Sense" brand in the header
@@ -381,7 +381,7 @@ form.addEventListener("submit", async (event) => {
 		throw err;
 	}
 	const url = search(address.value, searchEngine.value);
-	const frame = document.getElementById("uv-frame");
+	const frame = document.getElementById("ss-frame");
 	const wispUrl = (location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + "/w/";
 	if ((await connection.getTransport()) !== "/e/index.mjs") {
 		await connection.setTransport("/e/index.mjs", [{ wisp: wispUrl }]);
@@ -394,7 +394,7 @@ form.addEventListener("submit", async (event) => {
 // Browser-chrome controls
 (function(){
   const $=q=>document.querySelector(q);
-  const frame=$('#uv-frame');
+  const frame=$('#ss-frame');
   const addr=$('#addr');
   const tabttl=$('#tabttl');
   const fav=$('#fav');
