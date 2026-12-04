@@ -2,6 +2,7 @@
 // proxy (HTTP CONNECT tunnel, or SOCKS5). Falls back to direct net.Socket when
 // no PROXY_HOST set. UDP always goes direct.
 import net from "node:net";
+import http from "node:http";
 import dgram from "node:dgram";
 import dns from "node:dns/promises";
 import { WebSocketServer } from "ws";
@@ -28,34 +29,31 @@ if (PROXY_ON) {
 
 function httpConnectTunnel(targetHost, targetPort) {
 	return new Promise((resolve, reject) => {
-		const s = new net.Socket();
-		let buf = Buffer.alloc(0);
-		const timer = setTimeout(() => { s.destroy(new Error("http CONNECT timed out")); }, 20_000);
-		s.once("error", (err) => { clearTimeout(timer); reject(err); });
-		s.connect(PROXY_PORT, PROXY_HOST, () => {
-			const auth = PROXY_USER
-				? "Proxy-Authorization: Basic " + Buffer.from(`${PROXY_USER}:${PROXY_PASS}`).toString("base64") + "\r\n"
-				: "";
-			const req = `CONNECT ${targetHost}:${targetPort} HTTP/1.1\r\nHost: ${targetHost}:${targetPort}\r\n${auth}\r\n`;
-			s.write(req);
+		const headers = { Host: `${targetHost}:${targetPort}` };
+		if (PROXY_USER) {
+			headers["Proxy-Authorization"] = "Basic " + Buffer.from(`${PROXY_USER}:${PROXY_PASS}`).toString("base64");
+		}
+		const req = http.request({
+			host: PROXY_HOST,
+			port: PROXY_PORT,
+			method: "CONNECT",
+			path: `${targetHost}:${targetPort}`,
+			headers,
+			timeout: 20_000,
+			agent: false,
 		});
-		const onData = (chunk) => {
-			buf = Buffer.concat([buf, chunk]);
-			const i = buf.indexOf("\r\n\r\n");
-			if (i < 0) { if (buf.length > 8192) { s.destroy(new Error("CONNECT reply too big")); } return; }
-			const head = buf.slice(0, i).toString("utf8");
-			const m = /^HTTP\/1\.[01] (\d{3})/.exec(head);
-			if (!m) { s.destroy(new Error("bad CONNECT reply")); return; }
-			const code = Number(m[1]);
-			if (code !== 200) { s.destroy(new Error(`CONNECT ${code}: ${head.split("\r\n")[0]}`)); return; }
-			s.off("data", onData);
-			clearTimeout(timer);
-			// If server piggy-backed bytes after headers, push them into the stream
-			const rest = buf.slice(i + 4);
-			if (rest.length) s.unshift(rest);
-			resolve(s);
-		};
-		s.on("data", onData);
+		req.once("connect", (res, socket, head) => {
+			if (res.statusCode !== 200) {
+				socket.destroy();
+				reject(new Error(`CONNECT ${res.statusCode} ${res.statusMessage || ""}`));
+				return;
+			}
+			if (head && head.length) socket.unshift(head);
+			resolve(socket);
+		});
+		req.once("error", reject);
+		req.once("timeout", () => { req.destroy(new Error("CONNECT timed out")); });
+		req.end();
 	});
 }
 
