@@ -47,7 +47,9 @@ function derivePath(seed, len = 10) {
 const PATH_SW = "/" + derivePath("sw") + ".js";
 const PATH_CFG = "/" + derivePath("cfg") + ".js";
 const PATH_BMW = "/" + derivePath("bmw") + ".js";
-console.log(`[paths] sw=${PATH_SW} cfg=${PATH_CFG} bmw=${PATH_BMW}`);
+const PATH_UVPREFIX = "/" + derivePath("uvp", 4) + "/"; // was /r/
+const PATH_WISP = "/" + derivePath("wsp", 4) + "/";     // was /w/
+console.log(`[paths] sw=${PATH_SW} cfg=${PATH_CFG} bmw=${PATH_BMW} uv=${PATH_UVPREFIX} ws=${PATH_WISP}`);
 
 // === key state: activation time + device lock, persisted to ./data/keys.json ===
 const STATE_DIR = process.env.STATE_DIR || "./data";
@@ -170,7 +172,7 @@ app.get(PATH_SW, (_req, res) => {
 	res.end(CUSTOM_SW);
 });
 const UV_CFG = `self.__uv$config = {
-	prefix: "/r/",
+	prefix: "${PATH_UVPREFIX}",
 	encodeUrl: Ultraviolet.codec.xor.encode,
 	decodeUrl: Ultraviolet.codec.xor.decode,
 	handler: "${CDN}uv.handler.js",
@@ -193,7 +195,7 @@ app.get(PATH_BMW, (_req, res) => sendJS(res, bmWorker, "no-store"));
 app.get("/boot.js", (_req, res) => {
 	res.setHeader("Content-Type", "text/javascript; charset=utf-8");
 	res.setHeader("Cache-Control", "no-store");
-	res.end(`self.__ss_paths=${JSON.stringify({sw: PATH_SW, cfg: PATH_CFG, bmw: PATH_BMW})};`);
+	res.end(`self.__ss_paths=${JSON.stringify({sw: PATH_SW, cfg: PATH_CFG, bmw: PATH_BMW, uvp: PATH_UVPREFIX, wsp: PATH_WISP})};`);
 });
 
 // Alternate entry paths — same index.html, but at URLs Blankout hasn't
@@ -412,7 +414,7 @@ server.on("request", (req, res) => {
 	app(req, res);
 });
 server.on("upgrade", (req, socket, head) => {
-	if (req.url.endsWith("/w/") || req.url.endsWith("/wisp/")) {
+	if (req.url === PATH_WISP || req.url.endsWith("/w/") || req.url.endsWith("/wisp/")) {
 		wisp.routeRequest(req, socket, head);
 		return;
 	}

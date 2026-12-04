@@ -783,7 +783,7 @@ async function navigateInTab(tab, url) {
   url = rewriteUrl(url);
   setLoading(true);
   try { await loadEngine(); await registerSW(); } catch (e) { setLoading(false); console.warn(e); return; }
-  const wispUrl = (location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + "/w/";
+  const wispUrl = (location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + (self.__ss_paths && self.__ss_paths.wsp || "/w/");
   const EP = 'https://cdn.jsdelivr.net/gh/KonvyBBy/uvvvv@main/cdn/ep.index.mjs';
   if ((await connection.getTransport()) !== EP) {
     await connection.setTransport(EP, [{ wisp: wispUrl }]);
