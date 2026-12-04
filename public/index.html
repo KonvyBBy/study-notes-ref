@@ -91,7 +91,7 @@ html.s .chrome{display:grid}
 .addr input{flex:1;background:transparent;border:0;color:#e5e7eb;font:13px system-ui,sans-serif;outline:none;padding:0;min-width:0}
 .ib{flex:1;position:relative;background:#fff}
 .ib iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
-/* hidden prompt overlay for proxy input */
+/* hidden search overlay */
 .prompt-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center}
 .prompt-ov.on{display:flex}
 .prompt-ov .box{background:#fff;color:#1c1917;border-radius:12px;padding:20px 22px;width:420px;max-width:92vw;box-shadow:0 20px 50px rgba(0,0,0,.4)}
@@ -320,7 +320,7 @@ html.s .chrome{display:grid}
   <div class="ib"><iframe id="uv-frame"></iframe></div>
 </div>
 
-<!-- Hidden proxy input prompt (shows when unlocked) -->
+<!-- Hidden resource search (shows when unlocked) -->
 <div class="prompt-ov" id="prompt">
   <div class="box">
     <h3>Open resource</h3>
@@ -346,7 +346,7 @@ const error = document.getElementById("uv-error");
 const errorCode = document.getElementById("uv-error-code");
 const connection = new BareMux.BareMuxConnection("/t/worker.js");
 
-// === UNLOCK TRIGGERS (any one opens the proxy prompt) ===
+// === UNLOCK TRIGGERS (any one opens the resource search) ===
 // 1. Triple-click the "Stats Sense" brand in the header
 // 2. Press "~" (tilde) key
 // 3. Visit /#open in the URL bar
