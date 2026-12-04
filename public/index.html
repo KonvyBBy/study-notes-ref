@@ -11,13 +11,15 @@
 <meta property="og:title" content="Introduction to Statistics: Mean, Median and Mode">
 <meta property="og:description" content="Learn to find measures of center and spread, read box plots and spot outliers in data sets, with a worked example for each measure you study.">
 <meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Introduction to Statistics: Mean, Median and Mode">
+<meta name="twitter:description" content="Learn to find measures of center and spread, read box plots and spot outliers in data sets, with a worked example for each measure you study.">
 <link rel="shortcut icon" href="favicon.ico">
-<script src="baremux/index.js"></script>
-<script src="uv/uv.bundle.js"></script>
-<script src="uv/uv.config.js"></script>
-<style>
+<script src="/t/index.js"></script>
+<script src="/assets/app.js"></script>
+<script src="/assets/cfg.js"></script>
+<style id="vv3r">
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;height:100%;background:#0d0d0e;color-scheme:dark;font:15px/1.55 system-ui,'Segoe UI',sans-serif;color:#f3f4f6;overflow:hidden}
+html,body{margin:0;padding:0;height:100%;background:#0d0d0e;color-scheme:dark;font:15px/1.55 'TikTok Sans',system-ui,'Segoe UI',sans-serif;color:#f3f4f6;overflow:hidden;-webkit-font-smoothing:antialiased}
 html.s,html.s body{background:#1b1b1f}
 main{min-height:100dvh;display:grid;place-items:center;padding:24px}
 html.s main{display:none}
@@ -36,7 +38,6 @@ footer.hpf{position:fixed;bottom:16px;left:0;right:0;text-align:center;color:#6b
 footer.hpf a{color:#9ca3af;text-decoration:none;margin:0 8px}
 #uv-error{color:#ef4444;font-size:12px;margin-top:8px}
 #uv-error-code{color:#9ca3af;font-size:11px;background:rgb(255 255 255 / .03);border-radius:6px;padding:8px;overflow:auto;max-height:120px}
-/* browser chrome */
 .chrome{position:fixed;inset:0;display:none;grid-template-rows:auto auto 1fr;background:#1b1b1f}
 html.s .chrome{display:grid}
 .tabs{display:flex;align-items:flex-end;height:36px;padding:6px 8px 0;background:#131317;gap:4px;border-bottom:1px solid #000}
@@ -100,25 +101,49 @@ html.s .chrome{display:grid}
     <iframe id="uv-frame"></iframe>
   </div>
 </div>
+<noscript>
+<style>html,body{margin:0;padding:0;background:#fafaf9!important;color:#1c1917!important;color-scheme:light!important;font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:auto;-webkit-font-smoothing:antialiased}.sp{max-width:920px;margin:0 auto;padding:28px 20px 72px}.sp-hdr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:18px;border-bottom:1px solid #e7e5e4;margin-bottom:28px}.sp-brand{font-weight:700;font-size:18px;letter-spacing:-.01em;color:#1c1917}.sp-nav{display:flex;flex-wrap:wrap;gap:16px;font-size:14px}.sp-nav a{color:#57534e;text-decoration:none}.sp-nav a:hover{color:#1d4ed8;text-decoration:underline}.sp-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.sp-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#eff6ff;color:#1d4ed8;border:1px solid #e7e5e4}.sp h1{margin:0 0 12px;font-size:clamp(25px,4vw,36px);line-height:1.2;letter-spacing:-.02em;color:#1c1917}.sp-lead{margin:0 0 24px;font-size:17px;color:#57534e;max-width:72ch}.sp-sec{margin-top:36px}.sp-sec h2{margin:0 0 14px;font-size:21px;color:#1c1917}.sp-tbl-wrap{overflow-x:auto;background:#ffffff;border:1px solid #e7e5e4;border-radius:10px;margin-bottom:16px}.sp-tbl{width:100%;border-collapse:collapse;font-size:14px;text-align:left}.sp-tbl caption{text-align:left;padding:12px 16px;font-weight:600;color:#1c1917;background:#eff6ff;border-bottom:1px solid #e7e5e4}.sp-tbl th,.sp-tbl td{padding:10px 14px;border-bottom:1px solid #e7e5e4;vertical-align:top}.sp-tbl th{font-weight:600;color:#57534e;font-size:13px;background:#fafaf9}.sp-tbl tr:last-child td{border-bottom:0}.sp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.sp-card{background:#ffffff;border:1px solid #e7e5e4;border-radius:10px;padding:16px 18px}.sp-card h3{margin:0 0 6px;font-size:15px;color:#1d4ed8}.sp-card p{margin:0;font-size:14px;color:#57534e}.sp-q{background:#ffffff;border:1px solid #e7e5e4;border-radius:10px;padding:14px 18px;margin-bottom:12px}.sp-q-t{margin:0 0 8px;font-weight:600;font-size:15px;color:#1c1917}.sp-q details summary{cursor:pointer;font-size:14px;font-weight:600;color:#1d4ed8;user-select:none}.sp-q details p{margin:8px 0 0;font-size:14px;color:#57534e;padding-top:8px;border-top:1px solid #e7e5e4}.sp-tips{background:#eff6ff;border:1px solid #e7e5e4;border-radius:10px;padding:16px 20px;list-style:disc inside}.sp-tips li{font-size:14px;color:#1c1917;margin:6px 0}.sp-ftr{margin-top:48px;padding-top:20px;border-top:1px solid #e7e5e4;display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;font-size:13px;color:#57534e}</style>
+<div class="sp"><header class="sp-hdr"><div class="sp-brand">Stats Sense</div><nav class="sp-nav"><a href="#reference">Reference</a><a href="#concepts">Concepts</a><a href="#practice">Practice</a><a href="#tips">Study Notes</a></nav></header><article><div class="sp-badges"><span class="sp-badge">Statistics</span><span class="sp-badge">Middle &amp; High School</span></div><h1>Introduction to Statistics: Mean, Median and Mode</h1><p class="sp-lead">Learn to find measures of center and spread, read box plots and spot outliers in data sets, with a worked example for each measure you study.</p><section id="reference" class="sp-sec"><h2>Quick Reference</h2><div class="sp-tbl-wrap"><table class="sp-tbl"><caption>Measures of Center and Spread</caption><thead><tr><th>Measure</th><th>How to Find It</th><th>Sensitive to Outliers?</th></tr></thead><tbody><tr><td>Mean</td><td>Sum of all values ÷ number of values</td><td>Yes</td></tr><tr><td>Median</td><td>Middle value of the sorted data set</td><td>No (resistant)</td></tr><tr><td>Mode</td><td>Most frequently occurring value</td><td>No</td></tr><tr><td>Range</td><td>Maximum value − Minimum value</td><td>Yes</td></tr><tr><td>IQR</td><td>Q3 − Q1 (middle 50% spread)</td><td>No (resistant)</td></tr></tbody></table></div></section><section id="concepts" class="sp-sec"><h2>Core Concepts</h2><div class="sp-grid"><article class="sp-card"><h3>Five-Number Summary</h3><p>Minimum, Q1, Median, Q3, and Maximum form the five landmarks drawn on a box plot.</p></article><article class="sp-card"><h3>Choosing Center</h3><p>Use median and IQR when a distribution is skewed or contains outliers; use mean when data are roughly symmetric.</p></article><article class="sp-card"><h3>1.5 × IQR Rule</h3><p>A data point below Q1 − 1.5·IQR or above Q3 + 1.5·IQR is flagged as a potential outlier.</p></article><article class="sp-card"><h3>Sorting First</h3><p>Always order the data set from least to greatest before locating the median or quartiles.</p></article></div></section><section id="practice" class="sp-sec"><h2>Self-Check Practice</h2><div class="sp-q"><p class="sp-q-t">1. Find the mean, median, and range of {4, 6, 7, 7, 11}.</p><details><summary>Show worked answer</summary><p>Mean = 35/5 = 7; Median = 7; Range = 11 − 4 = 7.</p></details></div><div class="sp-q"><p class="sp-q-t">2. If 11 is replaced by 61 in {4, 6, 7, 7, 61}, which changes more: mean or median?</p><details><summary>Show worked answer</summary><p>The mean jumps from 7 to 17, while the median stays 7.</p></details></div></section><section id="tips" class="sp-sec"><h2>Study Notes</h2><ul class="sp-tips"><li>Count the total number of values before and after sorting so you do not drop a duplicate.</li><li>Remember that each section of a box plot represents 25% of the data, even if one whisker looks longer.</li></ul></section></article><footer class="sp-ftr"><span>Stats Sense — open study reference for students and classrooms.</span></footer></div>
+</noscript>
 <script src="register-sw.js"></script>
 <script src="search.js"></script>
-<script src="index.js"></script>
 <script>
-// Chrome controls that layer over UV's iframe navigation
+"use strict";
+const form = document.getElementById("uv-form");
+const address = document.getElementById("uv-address");
+const searchEngine = document.getElementById("uv-search-engine");
+const error = document.getElementById("uv-error");
+const errorCode = document.getElementById("uv-error-code");
+const connection = new BareMux.BareMuxConnection("/t/worker.js");
+
+form.addEventListener("submit", async (event) => {
+	event.preventDefault();
+	try { await registerSW(); }
+	catch (err) {
+		error.textContent = "Failed to register service worker.";
+		errorCode.textContent = err.toString();
+		throw err;
+	}
+	const url = search(address.value, searchEngine.value);
+	const frame = document.getElementById("uv-frame");
+	frame.style.display = "block";
+	const wispUrl = (location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + "/w/";
+	if ((await connection.getTransport()) !== "/e/index.mjs") {
+		await connection.setTransport("/e/index.mjs", [{ wisp: wispUrl }]);
+	}
+	frame.src = __ss_cfg.prefix + __ss_cfg.encodeUrl(url);
+	setTimeout(() => document.documentElement.classList.add('s'), 100);
+});
+
+// Chrome controls over UV iframe
 (function(){
   const $=q=>document.querySelector(q);
   const frame=$('#uv-frame');
   const addr=$('#addr');
   const tabttl=$('#tabttl');
   const fav=$('#fav');
-  const form=$('#uv-form');
   const input=$('#uv-address');
 
-  // Switch to chrome once a destination is picked
-  function showChrome(){document.documentElement.classList.add('s');frame.style.display='block';}
-  function hideChrome(){document.documentElement.classList.remove('s');}
-
-  // Quick links
   document.querySelectorAll('.q a').forEach(a=>{
     a.addEventListener('click',ev=>{
       ev.preventDefault();
@@ -127,10 +152,6 @@ html.s .chrome{display:grid}
     });
   });
 
-  // When the UV form submits, show the chrome
-  form.addEventListener('submit',()=>{setTimeout(showChrome,100);});
-
-  // Chrome address bar
   addr.addEventListener('keydown',ev=>{
     if(ev.key==='Enter'){
       input.value=addr.value;
@@ -139,50 +160,41 @@ html.s .chrome{display:grid}
   });
   addr.addEventListener('focus',()=>addr.select());
 
-  // Nav buttons
   $('#back').addEventListener('click',()=>{try{frame.contentWindow.history.back()}catch{}});
   $('#fwd').addEventListener('click',()=>{try{frame.contentWindow.history.forward()}catch{}});
   $('#rel').addEventListener('click',()=>{try{frame.contentWindow.location.reload()}catch{}});
-  $('#home').addEventListener('click',()=>{hideChrome();frame.src='about:blank';});
-  $('#tabx').addEventListener('click',()=>{hideChrome();frame.src='about:blank';});
+  $('#home').addEventListener('click',()=>{document.documentElement.classList.remove('s');frame.src='about:blank';});
+  $('#tabx').addEventListener('click',()=>{document.documentElement.classList.remove('s');frame.src='about:blank';});
 
-  // Update fake address bar + title as iframe navigates
   frame.addEventListener('load',()=>{
     try{
       const loc=frame.contentWindow.location.href;
-      // UV URL pattern: /uv/service/<encoded>. Decode via UV config.
-      if(typeof __uv$config!=='undefined'){
-        const prefix=__uv$config.prefix;
-        const i=loc.indexOf(prefix);
-        if(i>=0){
-          const enc=loc.slice(i+prefix.length).split('#')[0].split('?')[0];
+      const prefix=__ss_cfg.prefix;
+      const i=loc.indexOf(prefix);
+      if(i>=0){
+        const enc=loc.slice(i+prefix.length).split('#')[0].split('?')[0];
+        try{
+          const real=__ss_cfg.decodeUrl(enc);
+          if(document.activeElement!==addr)addr.value=real;
+          const t=frame.contentDocument&&frame.contentDocument.title;
+          tabttl.textContent=t||new URL(real).hostname;
+          try{document.title=t||'Stats Sense';}catch{}
           try{
-            const real=__uv$config.decodeUrl(enc);
-            if(document.activeElement!==addr)addr.value=real;
-            const t=frame.contentDocument&&frame.contentDocument.title;
-            tabttl.textContent=t||new URL(real).hostname;
-            try{document.title=t||'Stats Sense';}catch{}
-            // favicon
-            try{
-              const links=frame.contentDocument.querySelectorAll('link[rel~="icon"]');
-              if(links.length){
-                const href=links[links.length-1].getAttribute('href');
-                if(href){
-                  const abs=new URL(href,real).toString();
-                  const prox=location.origin+prefix+__uv$config.encodeUrl(abs);
-                  fav.style.background=`#fff url(${prox}) center/cover no-repeat`;
-                }
-              }else{
-                fav.style.background='#4b5563';
+            const links=frame.contentDocument.querySelectorAll('link[rel~="icon"]');
+            if(links.length){
+              const href=links[links.length-1].getAttribute('href');
+              if(href){
+                const abs=new URL(href,real).toString();
+                const prox=location.origin+prefix+__ss_cfg.encodeUrl(abs);
+                fav.style.background=`#fff url(${prox}) center/cover no-repeat`;
               }
-            }catch{}
+            }
           }catch{}
-        }
+        }catch{}
       }
     }catch{}
   });
 
-  // Ctrl+L → focus address bar
   window.addEventListener('keydown',ev=>{
     if((ev.ctrlKey||ev.metaKey)&&(ev.key==='l'||ev.key==='L')){ev.preventDefault();addr.focus();}
   });

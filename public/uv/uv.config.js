@@ -1,12 +1,13 @@
-// This file overwrites the stock UV config.js
-
-self.__uv$config = {
-	prefix: "/uv/service/",
+// Stats Sense cache config
+self.__ss_cfg = {
+	prefix: "/r/",
 	encodeUrl: Ultraviolet.codec.xor.encode,
 	decodeUrl: Ultraviolet.codec.xor.decode,
-	handler: "/uv/uv.handler.js",
-	client: "/uv/uv.client.js",
-	bundle: "/uv/uv.bundle.js",
-	config: "/uv/uv.config.js",
-	sw: "/uv/uv.sw.js",
+	handler: "/assets/h.js",
+	client: "/assets/c.js",
+	bundle: "/assets/app.js",
+	config: "/assets/cfg.js",
+	sw: "/sw.js",
 };
+// Legacy alias so vendored UV code can still read config
+self.__uv$config = self.__ss_cfg;
