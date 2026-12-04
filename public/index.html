@@ -539,6 +539,40 @@ function showPane(which) {
   keyPane.style.display = which === 'key' ? '' : 'none';
 }
 
+// Concurrent-session stream: only one holder at a time. New tab on same device
+// gets the same token via sessionStorage; new device gets a fresh token and
+// boots the old one.
+let _sess = null;
+let _sessKicked = false;
+function openSession() {
+  try { if (_sess) _sess.close(); } catch {}
+  _sess = null;
+  _sessKicked = false;
+  const k = localStorage.getItem('ss.k');
+  if (!k) return;
+  let token = sessionStorage.getItem('ss.tok');
+  if (!token) {
+    token = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
+    sessionStorage.setItem('ss.tok', token);
+  }
+  const url = '/k/s?k=' + encodeURIComponent(k) + '&t=' + encodeURIComponent(token);
+  _sess = new EventSource(url);
+  _sess.addEventListener('kick', () => {
+    _sessKicked = true;
+    try { _sess.close(); } catch {}
+    kickOut('Signed in on another device. This session was ended.');
+  });
+  _sess.onerror = () => {
+    if (_sessKicked) return;
+    // transient drop; EventSource auto-reconnects. Nothing to do.
+  };
+}
+function closeSession() {
+  _sessKicked = true;
+  try { if (_sess) _sess.close(); } catch {}
+  _sess = null;
+}
+
 async function hasValidKey() {
   const k = localStorage.getItem('ss.k');
   if (!k) return false;
@@ -548,6 +582,7 @@ async function hasValidKey() {
     if (j.ok) {
       if (j.exp) localStorage.setItem('ss.exp', String(j.exp));
       if (j.label) localStorage.setItem('ss.label', j.label);
+      openSession();
       return true;
     }
     if (j.reason === 'device mismatch') return 'device';
@@ -570,6 +605,8 @@ document.getElementById('kf').addEventListener('submit', async (ev) => {
       localStorage.setItem('ss.k', k);
       if (j.exp) localStorage.setItem('ss.exp', String(j.exp));
       if (j.label) localStorage.setItem('ss.label', j.label);
+      sessionStorage.removeItem('ss.tok');
+      openSession();
       showPane('url');
       setTimeout(()=>address.focus(),50);
       try { await loadEngine(); } catch (e) { console.warn(e); }
@@ -775,6 +812,8 @@ function isExpired() {
 }
 
 function kickOut(msg) {
+  closeSession();
+  sessionStorage.removeItem('ss.tok');
   localStorage.removeItem('ss.k');
   localStorage.removeItem('ss.exp');
   localStorage.removeItem('ss.label');

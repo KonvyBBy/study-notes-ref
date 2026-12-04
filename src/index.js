@@ -196,6 +196,45 @@ app.post("/k/v", (req, res) => {
 	res.json({ ok: true, exp: act.exp, label: result.label, bound: !!act.bound });
 });
 
+// === concurrent-session kick via Server-Sent Events ===
+// Each client opens /k/s?k=<key>&t=<token>. Server tracks one open stream per
+// key id. New connection boots the old one with event:kick, then closes it.
+const SESSIONS = new Map(); // keyId -> { res, token }
+
+app.get("/k/s", (req, res) => {
+	const key = String(req.query.k || "");
+	const token = String(req.query.t || Math.random().toString(36).slice(2));
+	const result = verifyKey(key);
+	if (!result.ok) { res.status(401).end(); return; }
+	const rec = KEY_STATE.get(result.id);
+	if (!rec) { res.status(401).end(); return; }
+
+	res.setHeader("Content-Type", "text/event-stream");
+	res.setHeader("Cache-Control", "no-store");
+	res.setHeader("Connection", "keep-alive");
+	res.setHeader("X-Accel-Buffering", "no");
+	res.flushHeaders();
+	res.write(`: connected\n\n`);
+
+	// Boot any existing session for this key id.
+	const existing = SESSIONS.get(result.id);
+	if (existing && existing.token !== token) {
+		try { existing.res.write(`event: kick\ndata: replaced\n\n`); } catch {}
+		try { existing.res.end(); } catch {}
+	}
+	SESSIONS.set(result.id, { res, token });
+
+	const ping = setInterval(() => {
+		try { res.write(`: ping ${Date.now()}\n\n`); } catch { clearInterval(ping); }
+	}, 25_000);
+
+	req.on("close", () => {
+		clearInterval(ping);
+		const cur = SESSIONS.get(result.id);
+		if (cur && cur.token === token) SESSIONS.delete(result.id);
+	});
+});
+
 // === admin panel ===
 // Password is checked via POST body only — never in URL. Browser history is clean.
 function checkAdminPw(pw) {
