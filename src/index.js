@@ -141,10 +141,11 @@ app.use(express.static("./public", {
 // SW at root scope with proper allowed header. The default UV sw.js does
 // relative importScripts() which would 404 from "/". We serve a wrapper that
 // imports from our renamed asset paths.
+const CDN = "https://cdn.jsdelivr.net/gh/KonvyBBy/uvvvv@main/cdn/";
 const CUSTOM_SW = `/*cache worker*/
-importScripts('/assets/app.js');
+importScripts('${CDN}uv.bundle.js');
 importScripts('/assets/cfg.js');
-importScripts('/assets/sw-core.js');
+importScripts('${CDN}uv.sw.js');
 const _core = new UVServiceWorker();
 async function h(event) {
 	if (_core.route(event)) return await _core.fetch(event);

@@ -511,16 +511,17 @@ function loadScript(src) {
 
 async function loadEngine() {
   if (_scriptsLoaded) return;
+  const CDN = 'https://cdn.jsdelivr.net/gh/KonvyBBy/uvvvv@main/cdn/';
   const v = '?v=' + Date.now();
-  await loadScript('/t/index.js' + v);
-  await loadScript('/assets/app.js' + v);
+  await loadScript(CDN + 'bm.index.js');
+  await loadScript(CDN + 'uv.bundle.js');
   await loadScript('/assets/cfg.js' + v);
   await loadScript('/register-sw.js' + v);
   await loadScript('/search.js' + v);
   // these come from loaded scripts:
   registerSW = window.registerSW;
   search = window.search;
-  connection = new BareMux.BareMuxConnection("/t/worker.js");
+  connection = new BareMux.BareMuxConnection(CDN + 'bm.worker.js');
   _scriptsLoaded = true;
 }
 
@@ -789,8 +790,9 @@ async function navigateInTab(tab, url) {
   setLoading(true);
   try { await loadEngine(); await registerSW(); } catch (e) { setLoading(false); console.warn(e); return; }
   const wispUrl = (location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + "/w/";
-  if ((await connection.getTransport()) !== "/e/index.mjs") {
-    await connection.setTransport("/e/index.mjs", [{ wisp: wispUrl }]);
+  const EP = 'https://cdn.jsdelivr.net/gh/KonvyBBy/uvvvv@main/cdn/ep.index.mjs';
+  if ((await connection.getTransport()) !== EP) {
+    await connection.setTransport(EP, [{ wisp: wispUrl }]);
   }
   tab.url = url;
   tab.iframe.src = __uv$config.prefix + __uv$config.encodeUrl(url);
