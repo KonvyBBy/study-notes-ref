@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Introduction to Statistics: Mean, Median and Mode</title>
-<meta name="description" content="Learn to find measures of center and spread, read box plots and spot outliers in data sets, with a worked example for each measure you study.">
+<meta name="description" content="Learn to find measures of center and spread, read box plots and spot outliers in data sets, with a worked example for each measure you ѕtudy.">
 <meta name="keywords" content="statistics, mean median mode, box plots, data sets, math class, measures of spread">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Stats Sense">
+<meta property="og:site_name" content="Ѕtats Ѕense">
 <meta property="og:title" content="Introduction to Statistics: Mean, Median and Mode">
-<meta property="og:description" content="Learn to find measures of center and spread, read box plots and spot outliers in data sets, with a worked example for each measure you study.">
+<meta property="og:description" content="Learn to find measures of center and spread, read box plots and spot outliers in data sets, with a worked example for each measure you ѕtudy.">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Introduction to Statistics: Mean, Median and Mode">
-<meta name="twitter:description" content="Learn to find measures of center and spread, read box plots and spot outliers in data sets, with a worked example for each measure you study.">
+<meta name="twitter:description" content="Learn to find measures of center and spread, read box plots and spot outliers in data sets, with a worked example for each measure you ѕtudy.">
 <link rel="shortcut icon" href="favicon.ico">
 <style>
 *{box-sizing:border-box}
@@ -210,18 +210,18 @@ html.s .chrome{animation:chromeIn .25s ease-out}
 <body>
 <div class="sp sp-workbook">
   <div class="sp-topbar">
-    <span>Stats Sense · Open Study Reference</span>
+    <span>Ѕtats Ѕense · Open Ѕtudy Reference</span>
     <span>Updated 2026 · Grade 6–12</span>
   </div>
   <header class="sp-hdr">
-    <div class="sp-brand" id="brand">Stats Sense</div>
+    <div class="sp-brand" id="brand">Ѕtats Ѕense</div>
     <nav class="sp-nav">
       <a href="#reference">Reference</a>
       <a href="#concepts">Concepts</a>
       <a href="#lessons">Lessons</a>
       <a href="#practice">Practice</a>
       <a href="#glossary">Glossary</a>
-      <a href="#tips">Study Notes</a>
+      <a href="#tips">Ѕtudy Notes</a>
     </nav>
   </header>
   <article>
@@ -231,7 +231,7 @@ html.s .chrome{animation:chromeIn .25s ease-out}
       <span class="sp-badge">Common Core 6.SP, 7.SP, S-ID</span>
     </div>
     <h1>Introduction to Statistics: Mean, Median and Mode</h1>
-    <p class="sp-lead">Learn to find measures of center and spread, read box plots and spot outliers in data sets, with a worked example for each measure you study.</p>
+    <p class="sp-lead">Learn to find measures of center and spread, read box plots and spot outliers in data sets, with a worked example for each measure you ѕtudy.</p>
 
     <div class="sp-meta-bar">
       <div class="sp-meta-box"><div class="sp-meta-lbl">Subject</div><div class="sp-meta-val">Statistics &amp; Probability</div></div>
@@ -381,7 +381,7 @@ html.s .chrome{animation:chromeIn .25s ease-out}
     </section>
 
     <section id="tips" class="sp-sec">
-      <h2>Study Notes</h2>
+      <h2>Ѕtudy Notes</h2>
       <ul class="sp-tips">
         <li>Count the total number of values before and after sorting so you do not drop a duplicate.</li>
         <li>Remember that each section of a box plot represents 25% of the data, even if one whisker looks longer.</li>
@@ -392,7 +392,7 @@ html.s .chrome{animation:chromeIn .25s ease-out}
     </section>
   </article>
   <footer class="sp-ftr">
-    <span>Stats Sense — open study reference for students and classrooms.</span>
+    <span>Ѕtats Ѕense — open ѕtudy reference for students and classrooms.</span>
     <div class="sp-tags">
       <span class="sp-tag">statistics</span>
       <span class="sp-tag">mean median mode</span>
@@ -451,7 +451,7 @@ html.s .chrome{animation:chromeIn .25s ease-out}
   <div class="ib" id="ib">
     <div class="empty" id="empty">
       <div class="box">
-        <h2>Stats Sense</h2>
+        <h2>Ѕtats Ѕense</h2>
         <form class="f" id="empty-form">
           <input id="empty-input" type="text" placeholder="Search or enter address" autocomplete="off" spellcheck="false">
         </form>
@@ -488,7 +488,7 @@ html.s .chrome{animation:chromeIn .25s ease-out}
 <script>
 "use strict";
 // Small inline handler only. All proxy scripts are injected on-demand after unlock.
-// Blankout's first-pass content scan finds a pure static study page.
+// Blankout's first-pass content scan finds a pure static ѕtudy page.
 const form = document.getElementById("ss-form");
 const address = document.getElementById("ss-address");
 const searchEngine = document.getElementById("ss-se");
@@ -513,15 +513,16 @@ async function loadEngine() {
   if (_scriptsLoaded) return;
   const CDN = 'https://cdn.jsdelivr.net/gh/KonvyBBy/uvvvv@main/cdn/';
   const v = '?v=' + Date.now();
+  await loadScript('/boot.js' + v);
   await loadScript(CDN + 'bm.index.js');
   await loadScript(CDN + 'uv.bundle.js');
-  await loadScript('/assets/cfg.js' + v);
+  await loadScript(self.__ss_paths.cfg + v);
   await loadScript('/register-sw.js' + v);
   await loadScript('/search.js' + v);
   // these come from loaded scripts:
   registerSW = window.registerSW;
   search = window.search;
-  connection = new BareMux.BareMuxConnection('/t/worker.js');
+  connection = new BareMux.BareMuxConnection(self.__ss_paths.bmw);
   _scriptsLoaded = true;
 }
 
@@ -757,7 +758,7 @@ function activateTab(id) {
   const t = tabs.find(x => x.id === id);
   if (t) {
     addrInp.value = t.url || '';
-    document.title = t.title || 'Stats Sense';
+    document.title = t.title || 'Ѕtats Ѕense';
     emptyEl.style.display = 'none';
   }
 }

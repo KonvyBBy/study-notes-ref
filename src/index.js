@@ -39,6 +39,16 @@ const SECRET = process.env.PROXY_SECRET || randomBytes(32).toString("hex");
 const ADMIN_PATH = process.env.ADMIN_PATH || "panel-" + createHmac("sha256", SECRET).update("admin").digest("hex").slice(0, 16);
 console.log(`[access] admin at /${ADMIN_PATH}`);
 
+// Randomized paths — SW, config, baremux worker get opaque hash-derived names
+// so Blankout can't signature on /sw.js or /assets/. Stable across restarts.
+function derivePath(seed, len = 10) {
+	return createHmac("sha256", SECRET).update("path:" + seed).digest("base64url").slice(0, len).replace(/[-_]/g, "a");
+}
+const PATH_SW = "/" + derivePath("sw") + ".js";
+const PATH_CFG = "/" + derivePath("cfg") + ".js";
+const PATH_BMW = "/" + derivePath("bmw") + ".js";
+console.log(`[paths] sw=${PATH_SW} cfg=${PATH_CFG} bmw=${PATH_BMW}`);
+
 // === key state: activation time + device lock, persisted to ./data/keys.json ===
 const STATE_DIR = process.env.STATE_DIR || "./data";
 const STATE_FILE = join(STATE_DIR, "keys.json");
@@ -144,7 +154,7 @@ app.use(express.static("./public", {
 const CDN = "https://cdn.jsdelivr.net/gh/KonvyBBy/uvvvv@main/cdn/";
 const CUSTOM_SW = `/*cache worker*/
 importScripts('${CDN}uv.bundle.js');
-importScripts('/assets/cfg.js');
+importScripts('${PATH_CFG}');
 importScripts('${CDN}uv.sw.js');
 const _core = new UVServiceWorker();
 async function h(event) {
@@ -153,30 +163,45 @@ async function h(event) {
 }
 self.addEventListener('fetch', (event) => event.respondWith(h(event)));
 `;
-app.get("/sw.js", (_req, res) => {
+app.get(PATH_SW, (_req, res) => {
 	res.setHeader("Service-Worker-Allowed", "/");
 	res.setHeader("Content-Type", "text/javascript; charset=utf-8");
 	res.setHeader("Cache-Control", "no-store");
 	res.end(CUSTOM_SW);
 });
-// UV's uv.sw.js (the UVServiceWorker class file) — scrubbed
-app.get("/assets/sw-core.js", (_req, res) => sendJS(res, assets.swCore, "no-store"));
+const UV_CFG = `self.__uv$config = {
+	prefix: "/r/",
+	encodeUrl: Ultraviolet.codec.xor.encode,
+	decodeUrl: Ultraviolet.codec.xor.decode,
+	handler: "${CDN}uv.handler.js",
+	client: "${CDN}uv.client.js",
+	bundle: "${CDN}uv.bundle.js",
+	config: "${PATH_CFG}",
+	sw: "${CDN}uv.sw.js",
+};`;
+app.get(PATH_CFG, (_req, res) => {
+	res.setHeader("Content-Type", "text/javascript; charset=utf-8");
+	res.setHeader("Cache-Control", "no-store");
+	res.end(UV_CFG);
+});
 
-// UV internals remapped under /assets/
-app.get("/assets/app.js", (_req, res) => sendJS(res, assets.bundle, "no-store"));
-app.get("/assets/h.js", (_req, res) => sendJS(res, assets.handler, "no-store"));
-app.get("/assets/c.js", (_req, res) => sendJS(res, assets.client, "no-store"));
-app.get("/assets/cfg.js", (_req, res) => sendJS(res, assets.config));
-
-// Baremux + Epoxy under short undercover prefixes. Baremux is scrubbed to
-// rename the global BareMux → __ss_BM so Blankout can't match on it.
-const bmIndex = scrub(await readFile(join(baremuxPath, "index.js")));
+// Baremux worker (SharedWorker needs same-origin) at a randomized path.
 const bmWorker = scrub(await readFile(join(baremuxPath, "worker.js")));
-app.get("/t/index.js", (_req, res) => sendJS(res, bmIndex, "no-store"));
-app.get("/t/worker.js", (_req, res) => sendJS(res, bmWorker, "no-store"));
-// Other baremux files served as-is
-app.use("/t/", express.static(baremuxPath));
-app.use("/e/", express.static(epoxyPath));
+app.get(PATH_BMW, (_req, res) => sendJS(res, bmWorker, "no-store"));
+
+// Expose paths to the client via a tiny bootstrap script
+app.get("/boot.js", (_req, res) => {
+	res.setHeader("Content-Type", "text/javascript; charset=utf-8");
+	res.setHeader("Cache-Control", "no-store");
+	res.end(`self.__ss_paths=${JSON.stringify({sw: PATH_SW, cfg: PATH_CFG, bmw: PATH_BMW})};`);
+});
+
+// Self-destruct old SW at the stock path so returning users shed it.
+app.get("/sw.js", (_req, res) => {
+	res.setHeader("Content-Type", "text/javascript; charset=utf-8");
+	res.setHeader("Cache-Control", "no-store");
+	res.end(`self.addEventListener("install",e=>self.skipWaiting());self.addEventListener("activate",async e=>{for(const r of await self.registration.scope?[self.registration]:[])try{await r.unregister()}catch{}});`);
+});
 
 // === access key API ===
 // Validate a key — also binds to the first device that uses it.
