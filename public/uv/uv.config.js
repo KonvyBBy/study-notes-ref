@@ -6,5 +6,5 @@ self.__uv$config = {
 	client: "/assets/c.js",
 	bundle: "/assets/app.js",
 	config: "/assets/cfg.js",
-	sw: "/sw.js",
+	sw: "/assets/sw-core.js",
 };
