@@ -1,0 +1,156 @@
+// Wisp request handler that routes outbound TCP through a SOCKS5 upstream.
+// Falls back to direct net.Socket when SOCKS_HOST is unset.
+// UDP always goes direct (SOCKS5 UDP ASSOCIATE is rarely supported by resi providers).
+import net from "node:net";
+import dgram from "node:dgram";
+import dns from "node:dns/promises";
+import { WebSocketServer } from "ws";
+import { SocksClient } from "socks";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const Packets = require("wisp-server-node/dist/Packets.js").default;
+const Types = require("wisp-server-node/dist/Types.js");
+
+const SOCKS_HOST = process.env.SOCKS_HOST || "";
+const SOCKS_PORT = Number(process.env.SOCKS_PORT || 0);
+const SOCKS_USER = process.env.SOCKS_USER || "";
+const SOCKS_PASS = process.env.SOCKS_PASS || "";
+const SOCKS_ON = !!(SOCKS_HOST && SOCKS_PORT);
+
+if (SOCKS_ON) {
+	console.log(`[wisp] routing TCP through SOCKS5 ${SOCKS_HOST}:${SOCKS_PORT}`);
+} else {
+	console.log("[wisp] direct TCP (no SOCKS_HOST set)");
+}
+
+async function openTcp(host, port) {
+	if (!SOCKS_ON) {
+		const s = new net.Socket();
+		s.connect(port, host);
+		return s;
+	}
+	const { socket } = await SocksClient.createConnection({
+		proxy: {
+			host: SOCKS_HOST,
+			port: SOCKS_PORT,
+			type: 5,
+			userId: SOCKS_USER || undefined,
+			password: SOCKS_PASS || undefined,
+		},
+		command: "connect",
+		destination: { host, port: Number(port) },
+		timeout: 20_000,
+	});
+	return socket;
+}
+
+const wss = new WebSocketServer({ noServer: true });
+
+export function routeRequest(req, socket, head) {
+	wss.handleUpgrade(req, socket, head, (ws) => handle(ws));
+}
+
+function handle(ws) {
+	const connections = new Map();
+	const pingInterval = setInterval(() => { try { ws.ping(); } catch {} }, 30_000);
+
+	ws.on("message", async (data) => {
+		try {
+			if (!Buffer.isBuffer(data) && !(data instanceof ArrayBuffer)) return;
+			const frame = Packets.wispFrameParser(Buffer.from(data));
+
+			if (frame.type === Types.PACKET_TYPE.CONNECT) {
+				const cf = Packets.connectPacketParser(frame.payload);
+
+				if (cf.streamType === Types.STREAM_TYPE.TCP) {
+					let client;
+					try {
+						client = await openTcp(cf.hostname, cf.port);
+					} catch (err) {
+						ws.send(Packets.closePacketMaker(frame, 0x03));
+						return;
+					}
+					connections.set(frame.streamID, { client, buffer: 127, type: "tcp" });
+					client.on("data", (chunk) => ws.send(Packets.dataPacketMaker(frame, chunk)));
+					client.on("error", (err) => {
+						ws.send(Packets.closePacketMaker(frame, 0x03));
+						connections.delete(frame.streamID);
+					});
+					client.on("close", () => {
+						if (connections.get(frame.streamID)) {
+							ws.send(Packets.closePacketMaker(frame, 0x02));
+							connections.delete(frame.streamID);
+						}
+					});
+				} else if (cf.streamType === Types.STREAM_TYPE.UDP) {
+					let host = cf.hostname;
+					let iplevel = net.isIP(host);
+					if (iplevel === 0) {
+						try {
+							host = (await dns.resolve(host))[0];
+							iplevel = net.isIP(host);
+						} catch {
+							ws.send(Packets.closePacketMaker(frame, 0x42));
+							return;
+						}
+					}
+					if (iplevel !== 4 && iplevel !== 6) return;
+					const client = dgram.createSocket(iplevel === 6 ? "udp6" : "udp4");
+					client.connect(cf.port, host);
+					client.connected = false;
+					client.on("connect", () => { client.connected = true; });
+					client.on("message", (chunk) => ws.send(Packets.dataPacketMaker(frame, chunk)));
+					client.on("error", () => {
+						ws.send(Packets.closePacketMaker(frame, 0x03));
+						connections.delete(frame.streamID);
+						try { client.close(); } catch {}
+					});
+					client.on("close", () => {
+						if (connections.get(frame.streamID)) {
+							ws.send(Packets.closePacketMaker(frame, 0x02));
+							connections.delete(frame.streamID);
+						}
+					});
+					connections.set(frame.streamID, { client, type: "udp" });
+				}
+			} else if (frame.type === Types.PACKET_TYPE.DATA) {
+				const stream = connections.get(frame.streamID);
+				if (!stream) return;
+				if (stream.type === "tcp") {
+					stream.client.write(frame.payload);
+					stream.buffer--;
+					if (stream.buffer === 0) {
+						stream.buffer = 127;
+						ws.send(Packets.continuePacketMaker(frame, stream.buffer));
+					}
+				} else if (stream.type === "udp") {
+					stream.client.send(frame.payload, () => {});
+				}
+			} else if (frame.type === Types.PACKET_TYPE.CLOSE) {
+				const stream = connections.get(frame.streamID);
+				if (stream) {
+					if (stream.type === "tcp") stream.client.destroy();
+					else try { stream.client.close(); } catch {}
+					connections.delete(frame.streamID);
+				}
+			}
+		} catch (e) {
+			try { ws.close(); } catch {}
+			for (const { client, type } of connections.values()) {
+				try { type === "tcp" ? client.destroy() : client.close(); } catch {}
+			}
+			connections.clear();
+		}
+	});
+
+	ws.on("close", () => {
+		for (const { client, type } of connections.values()) {
+			try { type === "tcp" ? client.destroy() : client.close(); } catch {}
+		}
+		connections.clear();
+		clearInterval(pingInterval);
+	});
+
+	ws.send(Packets.continuePacketMaker({ streamID: 0 }, 127));
+}
