@@ -676,7 +676,27 @@ function onIframeLoad(tab) {
   } catch {}
 }
 
+function isExpired() {
+  const exp = Number(localStorage.getItem('ss.exp') || 0);
+  if (!exp) return true;
+  return Math.floor(Date.now() / 1000) >= exp;
+}
+
+function kickOut(msg) {
+  localStorage.removeItem('ss.k');
+  localStorage.removeItem('ss.exp');
+  localStorage.removeItem('ss.label');
+  tabs.slice().forEach(t => closeTab(t.id));
+  document.documentElement.classList.remove('s');
+  showPane('key');
+  const errEl = document.getElementById('key-err');
+  if (errEl) errEl.textContent = msg || 'Your key has expired. Enter a new one.';
+  acctMenu.classList.remove('on');
+  updateAccountInfo();
+}
+
 async function openInActiveTab(url) {
+  if (isExpired()) { kickOut(); return; }
   let tab = tabs.find(t => t.id === activeTabId);
   if (!tab) tab = newTab();
   await navigateInTab(tab, url);
@@ -751,6 +771,10 @@ function updateAccountInfo() {
   const lbl = localStorage.getItem('ss.label') || 'User';
   const now = Math.floor(Date.now() / 1000);
   const left = exp - now;
+  if (exp && left <= 0 && document.documentElement.classList.contains('s')) {
+    kickOut('Your key just expired. Enter a new one.');
+    return;
+  }
   document.getElementById('time-left').textContent = formatTimeLeft(left);
   document.getElementById('exp-at').textContent = exp ? new Date(exp * 1000).toLocaleString() : '—';
   document.getElementById('who-lbl').textContent = lbl || 'User';
