@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { hostname } from "node:os";
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile, mkdir, rename } from "node:fs/promises";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import express from "express";
 import wisp from "wisp-server-node";
@@ -39,10 +39,38 @@ const SECRET = process.env.PROXY_SECRET || randomBytes(32).toString("hex");
 const ADMIN_PATH = process.env.ADMIN_PATH || "panel-" + createHmac("sha256", SECRET).update("admin").digest("hex").slice(0, 16);
 console.log(`[access] admin at /${ADMIN_PATH}`);
 
-// in-memory map: key id -> device fingerprint hash
-// Resets on restart (Render free tier). For cross-restart binding, wire Redis later.
-const DEVICE_LOCKS = new Map();
-const LOCK_MAX = 20_000;
+// === key state: activation time + device lock, persisted to ./data/keys.json ===
+const STATE_DIR = process.env.STATE_DIR || "./data";
+const STATE_FILE = join(STATE_DIR, "keys.json");
+const KEY_STATE = new Map(); // id -> { fp, act } (activatedAt unix seconds)
+const STATE_MAX = 50_000;
+let _writePending = false;
+let _writeAgain = false;
+
+async function loadState() {
+	try {
+		const raw = await readFile(STATE_FILE, "utf8");
+		const o = JSON.parse(raw);
+		for (const [k, v] of Object.entries(o)) KEY_STATE.set(k, v);
+		console.log(`[access] loaded ${KEY_STATE.size} key records`);
+	} catch { /* fresh start */ }
+}
+async function saveState() {
+	if (_writePending) { _writeAgain = true; return; }
+	_writePending = true;
+	try {
+		await mkdir(STATE_DIR, { recursive: true });
+		const o = Object.fromEntries(KEY_STATE);
+		const tmp = STATE_FILE + ".tmp";
+		await writeFile(tmp, JSON.stringify(o));
+		await rename(tmp, STATE_FILE);
+	} catch (e) { console.warn("[access] save failed:", e.message); }
+	finally {
+		_writePending = false;
+		if (_writeAgain) { _writeAgain = false; setImmediate(saveState); }
+	}
+}
+await loadState();
 
 function hmacSig(payload) {
 	return createHmac("sha256", SECRET).update(payload).digest("base64url").slice(0, 16);
@@ -52,12 +80,12 @@ function fpHash(fp) {
 	return createHmac("sha256", SECRET).update("fp:" + String(fp || "")).digest("base64url").slice(0, 16);
 }
 
-// durationSeconds + label → key
+// Keys carry a DURATION, not an absolute exp. Countdown begins at first validation.
 function genKey(durationSeconds, label) {
 	const id = randomBytes(5).toString("base64url");
-	const exp = Math.floor(Date.now() / 1000) + Math.max(60, Math.floor(durationSeconds));
+	const dur = Math.max(60, Math.floor(durationSeconds));
 	const lbl = (label || "").slice(0, 32);
-	const payload = `${id}.${exp}.${lbl}`;
+	const payload = `${id}.${dur}.${lbl}`;
 	const sig = hmacSig(payload);
 	return `${payload}.${sig}`;
 }
@@ -66,32 +94,40 @@ function verifyKey(key) {
 	if (!key || typeof key !== "string") return { ok: false, reason: "no key" };
 	const parts = key.split(".");
 	if (parts.length !== 4) return { ok: false, reason: "malformed" };
-	const [id, exp, lbl, sig] = parts;
-	const expected = hmacSig(`${id}.${exp}.${lbl}`);
+	const [id, dur, lbl, sig] = parts;
+	const expected = hmacSig(`${id}.${dur}.${lbl}`);
 	try {
 		const a = Buffer.from(sig, "base64url");
 		const b = Buffer.from(expected, "base64url");
 		if (a.length !== b.length || !timingSafeEqual(a, b)) return { ok: false, reason: "bad sig" };
 	} catch { return { ok: false, reason: "bad sig" }; }
-	const expNum = Number(exp);
-	if (!Number.isFinite(expNum)) return { ok: false, reason: "bad exp" };
-	if (Math.floor(Date.now() / 1000) > expNum) return { ok: false, reason: "expired" };
-	return { ok: true, id, exp: expNum, label: lbl };
+	const durNum = Number(dur);
+	if (!Number.isFinite(durNum) || durNum < 60) return { ok: false, reason: "bad dur" };
+	return { ok: true, id, dur: durNum, label: lbl };
 }
 
-// Lock a key to the first device that uses it; subsequent devices fail.
-function bindDevice(keyId, fp) {
-	if (DEVICE_LOCKS.size >= LOCK_MAX) {
-		// cheap eviction — drop ~10% oldest
-		const drop = Math.floor(LOCK_MAX * 0.1);
-		const it = DEVICE_LOCKS.keys();
-		for (let i = 0; i < drop; i++) DEVICE_LOCKS.delete(it.next().value);
+// First call for an id: stamp activation + device. Later calls: verify device + exp.
+function activate(id, dur, fp) {
+	if (KEY_STATE.size >= STATE_MAX) {
+		const drop = Math.floor(STATE_MAX * 0.1);
+		const it = KEY_STATE.keys();
+		for (let i = 0; i < drop; i++) KEY_STATE.delete(it.next().value);
 	}
+	const now = Math.floor(Date.now() / 1000);
 	const hashed = fpHash(fp);
-	const existing = DEVICE_LOCKS.get(keyId);
-	if (existing) return existing === hashed ? { ok: true } : { ok: false, reason: "device mismatch" };
-	DEVICE_LOCKS.set(keyId, hashed);
-	return { ok: true, bound: true };
+	let rec = KEY_STATE.get(id);
+	let justActivated = false;
+	if (!rec) {
+		rec = { fp: hashed, act: now };
+		KEY_STATE.set(id, rec);
+		justActivated = true;
+		saveState();
+	} else if (rec.fp !== hashed) {
+		return { ok: false, reason: "device mismatch" };
+	}
+	const exp = rec.act + dur;
+	if (now >= exp) return { ok: false, reason: "expired" };
+	return { ok: true, exp, bound: justActivated };
 }
 
 const app = express();
@@ -155,9 +191,9 @@ app.post("/k/v", (req, res) => {
 	const fp = (req.body && req.body.fp) || "";
 	const result = verifyKey(key);
 	if (!result.ok) { res.json(result); return; }
-	const bind = bindDevice(result.id, fp);
-	if (!bind.ok) { res.json({ ok: false, reason: "device mismatch" }); return; }
-	res.json({ ok: true, exp: result.exp, label: result.label, bound: !!bind.bound });
+	const act = activate(result.id, result.dur, fp);
+	if (!act.ok) { res.json(act); return; }
+	res.json({ ok: true, exp: act.exp, label: result.label, bound: !!act.bound });
 });
 
 // === admin panel ===
@@ -192,7 +228,7 @@ app.post(`/${ADMIN_PATH}/gen`, (req, res) => {
 	const count = Math.max(1, Math.min(100, parseInt(req.body?.count || "1", 10) || 1));
 	const keys = [];
 	for (let i = 0; i < count; i++) keys.push(genKey(seconds, label));
-	res.json({ keys, amount, unit, label, expiresAt: new Date(Date.now() + seconds * 1000).toISOString() });
+	res.json({ keys, amount, unit, label, duration: seconds, note: "Timer starts on first activation" });
 });
 
 function adminHtml() {
@@ -276,7 +312,7 @@ document.getElementById('f').addEventListener('submit', async (e) => {
   const j = await r.json();
   const out = document.getElementById('out');
   if (j.error) { out.textContent = 'error: ' + j.error; return; }
-  out.innerHTML = j.keys.map(k => '<span class="k" data-k="'+k+'">' + k + '</span>').join('') + '<div class="meta">Expires ' + new Date(j.expiresAt).toLocaleString() + ' · click a key to copy</div>';
+  out.innerHTML = j.keys.map(k => '<span class="k" data-k="'+k+'">' + k + '</span>').join('') + '<div class="meta">Duration: ' + j.amount + ' ' + j.unit + ' · timer starts on first activation · click a key to copy</div>';
   out.querySelectorAll('.k').forEach(el => el.addEventListener('click', () => {
     navigator.clipboard.writeText(el.dataset.k);
     const orig = el.textContent;
