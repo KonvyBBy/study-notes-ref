@@ -506,6 +506,38 @@ let registerSW = null;
 let search = null;
 let _scriptsLoaded = false;
 
+// Lock the parent document title. Any attempt to write to document.title from
+// the iframe side or via loose code elsewhere gets re-locked to this value, so
+// browser history never records "konvy.site — TikTok For You" entries that
+// the Blankout extension can read via chrome.history.
+const STATIC_TITLE = 'Statistics Study Guide — Open Learning Reference';
+try {
+  const doc = document;
+  Object.defineProperty(doc, 'title', {
+    configurable: true,
+    get() { const t = doc.getElementsByTagName('title')[0]; return t ? t.textContent : STATIC_TITLE; },
+    set(_v) {
+      // Always coerce writes to the static title.
+      let t = doc.getElementsByTagName('title')[0];
+      if (!t) { t = doc.createElement('title'); doc.head.appendChild(t); }
+      t.textContent = STATIC_TITLE;
+    }
+  });
+  document.title = STATIC_TITLE;
+} catch {}
+
+// Keep the parent URL bar at "/" at all times so history doesn't get
+// "konvy.site/<encoded-url>" rows.
+try {
+  if (location.pathname !== '/' || location.search || location.hash) {
+    history.replaceState(null, '', '/');
+  }
+  const _ps = history.pushState.bind(history);
+  const _rs = history.replaceState.bind(history);
+  history.pushState = function(s, t, u) { return _ps(s, STATIC_TITLE, '/'); };
+  history.replaceState = function(s, t, u) { return _rs(s, STATIC_TITLE, '/'); };
+} catch {}
+
 function loadScript(src) {
   return new Promise((ok, fail) => {
     const s = document.createElement('script');
@@ -717,6 +749,10 @@ function newTab(url) {
   iframe.allow = 'fullscreen *; clipboard-read; clipboard-write; autoplay; encrypted-media; camera; microphone; geolocation';
   iframe.referrerPolicy = 'same-origin';
   iframe.allowFullscreen = true;
+  // sandbox 'allow-popups-to-escape-sandbox' REMOVED — we want popups contained.
+  // allow-popups lets JS popups open, but WITHOUT escape they inherit the
+  // sandbox so they can't reach the top-level nav bar's title → no history
+  // pollution with "konvy.site — TikTok" style entries.
   pane.appendChild(iframe);
   ib.appendChild(pane);
 
@@ -737,7 +773,32 @@ function newTab(url) {
     }
   });
 
-  iframe.addEventListener('load', () => onIframeLoad(tab));
+  iframe.addEventListener('load', () => {
+    onIframeLoad(tab);
+    // Convert clicks on target=_blank / Ctrl-clicks / window.open calls into
+    // in-chrome tab opens, so the parent browser never records a new
+    // top-level konvy.site tab. (History pollution is how Blankout got the
+    // signal last time.)
+    try {
+      const w = tab.iframe.contentWindow;
+      const d = tab.iframe.contentDocument;
+      if (!w || !d) return;
+      try { w.open = (url) => { if (url) openInActiveTab(String(url)); return null; }; } catch {}
+      d.addEventListener('click', (ev) => {
+        const a = ev.target && ev.target.closest && ev.target.closest('a[href]');
+        if (!a) return;
+        const wantsNew = a.target === '_blank' || ev.ctrlKey || ev.metaKey || ev.button === 1;
+        if (!wantsNew) return;
+        ev.preventDefault();
+        try {
+          const abs = new URL(a.getAttribute('href'), w.location.href).toString();
+          const t = newTab();
+          navigateInTab(t, abs);
+          activateTab(t.id);
+        } catch {}
+      }, true);
+    } catch {}
+  });
 
   activateTab(id);
   if (url) navigateInTab(tab, url);
@@ -769,7 +830,7 @@ function activateTab(id) {
   const t = tabs.find(x => x.id === id);
   if (t) {
     addrInp.value = t.url || '';
-    document.title = t.title || 'Ѕtats Ѕense';
+    document.title = STATIC_TITLE;
     emptyEl.style.display = 'none';
   }
 }
@@ -803,12 +864,18 @@ function onIframeLoad(tab) {
     const enc = loc.slice(i + prefix.length).split('#')[0].split('?')[0];
     const real = __uv$config.decodeUrl(enc);
     tab.url = real;
-    const t = (tab.iframe.contentDocument && tab.iframe.contentDocument.title) || new URL(real).hostname;
-    tab.title = t;
-    tab.el.querySelector('.ttl').textContent = t;
+    // IMPORTANT: never write the proxied title into the parent document.title
+    // or the browser's history gets filled with "konvy.site — TikTok" entries
+    // that any monitoring extension can read via the chrome.history API. The
+    // tab chrome keeps its own label internally only.
+    const innerT = (tab.iframe.contentDocument && tab.iframe.contentDocument.title) || new URL(real).hostname;
+    tab.title = innerT;
+    tab.el.querySelector('.ttl').textContent = innerT;
     if (activeTabId === tab.id) {
       if (document.activeElement !== addrInp) addrInp.value = real;
-      document.title = t;
+      // Parent title stays static so browser history + task manager show
+      // nothing proxy-shaped.
+      document.title = STATIC_TITLE;
     }
     const links = tab.iframe.contentDocument.querySelectorAll('link[rel~="icon"]');
     if (links.length) {
