@@ -110,19 +110,25 @@ function handle(ws) {
 						ws.send(Packets.closePacketMaker(frame, 0x03));
 						return;
 					}
+					let bytesIn = 0, bytesOut = 0, openedAt = Date.now();
 					connections.set(frame.streamID, { client, buffer: 127, type: "tcp" });
-					client.on("data", (chunk) => ws.send(Packets.dataPacketMaker(frame, chunk)));
+					client.on("data", (chunk) => {
+						bytesIn += chunk.length;
+						ws.send(Packets.dataPacketMaker(frame, chunk));
+					});
 					client.on("error", (err) => {
-						console.error(`[wisp] SOCKET ERR ${cf.hostname}:${cf.port} -> ${err.message}`);
+						console.error(`[wisp] SOCKET ERR ${cf.hostname}:${cf.port} in=${bytesIn} out=${bytesOut} age=${Date.now()-openedAt}ms -> ${err.message}`);
 						ws.send(Packets.closePacketMaker(frame, 0x03));
 						connections.delete(frame.streamID);
 					});
 					client.on("close", () => {
+						console.log(`[wisp] CLOSE ${cf.hostname}:${cf.port} in=${bytesIn} out=${bytesOut} age=${Date.now()-openedAt}ms`);
 						if (connections.get(frame.streamID)) {
 							ws.send(Packets.closePacketMaker(frame, 0x02));
 							connections.delete(frame.streamID);
 						}
 					});
+					client.on("end", () => console.log(`[wisp] END ${cf.hostname}:${cf.port} in=${bytesIn} out=${bytesOut}`));
 				} else if (cf.streamType === Types.STREAM_TYPE.UDP) {
 					let host = cf.hostname;
 					let iplevel = net.isIP(host);
@@ -159,6 +165,7 @@ function handle(ws) {
 				if (!stream) return;
 				if (stream.type === "tcp") {
 					stream.client.write(frame.payload);
+					stream._bytesOut = (stream._bytesOut || 0) + frame.payload.length;
 					stream.buffer--;
 					if (stream.buffer === 0) {
 						stream.buffer = 127;
