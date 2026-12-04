@@ -13,7 +13,11 @@ import { baremuxPath } from "@mercuryworkshop/bare-mux/node";
 // the shipped UV assets. Blankout fingerprints on the Ultraviolet global.
 function scrub(buf) {
 	return Buffer.from(
-		buf.toString("utf8").replace(/\bUltraviolet\b/g, "__ss_core"),
+		buf
+			.toString("utf8")
+			.replace(/\bUltraviolet\b/g, "__ss_core")
+			.replace(/\bUVServiceWorker\b/g, "__ss_SW")
+			.replace(/\bUVClient\b/g, "__ss_C"),
 		"utf8"
 	);
 }
@@ -21,6 +25,7 @@ function scrub(buf) {
 const assets = {};
 async function loadScrubbed() {
 	assets.sw = scrub(await readFile(join(uvPath, "sw.js")));
+	assets.swCore = scrub(await readFile(join(uvPath, "uv.sw.js")));
 	assets.bundle = scrub(await readFile(join(uvPath, "uv.bundle.js")));
 	assets.handler = scrub(await readFile(join(uvPath, "uv.handler.js")));
 	assets.client = scrub(await readFile(join(uvPath, "uv.client.js")));
@@ -47,10 +52,30 @@ app.use(express.static("./public", {
 	},
 }));
 
-// SW at root scope with proper allowed header
+// SW at root scope with proper allowed header. The default UV sw.js does
+// relative importScripts() which would 404 from "/". We serve a wrapper that
+// imports from our renamed asset paths.
+const CUSTOM_SW = `/*cache worker*/
+importScripts('/assets/app.js');
+importScripts('/assets/cfg.js');
+importScripts('/assets/sw-core.js');
+const _core = new __ss_SW();
+async function h(event) {
+	if (_core.route(event)) return await _core.fetch(event);
+	return await fetch(event.request);
+}
+self.addEventListener('fetch', (event) => event.respondWith(h(event)));
+`;
 app.get("/sw.js", (_req, res) => {
 	res.setHeader("Service-Worker-Allowed", "/");
-	sendJS(res, assets.sw);
+	res.setHeader("Content-Type", "text/javascript; charset=utf-8");
+	res.setHeader("Cache-Control", "no-store");
+	res.end(CUSTOM_SW);
+});
+// UV's uv.sw.js (the UVServiceWorker class file) — scrubbed
+app.get("/assets/sw-core.js", (_req, res) => {
+	// scrubbed uv.sw.js contents
+	sendJS(res, assets.swCore, "public, max-age=3600");
 });
 
 // UV internals remapped under /assets/ with scrubbed global name
