@@ -790,9 +790,9 @@ async function navigateInTab(tab, url) {
   setLoading(true);
   try { await loadEngine(); await registerSW(); } catch (e) { setLoading(false); console.warn(e); return; }
   const wispUrl = (location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + "/w/";
-  const LC = 'https://cdn.jsdelivr.net/gh/KonvyBBy/uvvvv@main/cdn/libcurl.mjs';
-  if ((await connection.getTransport()) !== LC) {
-    await connection.setTransport(LC, [{ wisp: wispUrl }]);
+  const EP = 'https://cdn.jsdelivr.net/gh/KonvyBBy/uvvvv@main/cdn/ep.index.mjs';
+  if ((await connection.getTransport()) !== EP) {
+    await connection.setTransport(EP, [{ wisp: wispUrl }]);
   }
   tab.url = url;
   tab.iframe.src = __uv$config.prefix + __uv$config.encodeUrl(url);
