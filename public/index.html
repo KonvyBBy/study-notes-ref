@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en" data-ff8h5="1" data-zmth5="/legal?doc=privacy" data-jh56g="/legal?doc=terms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to Statistics: Mean, Median and Mode</title>
+<meta name="description" content="Learn to find measures of center and spread, read box plots and spot outliers in data sets, with a worked example for each measure you study.">
+<meta name="keywords" content="statistics, mean median mode, box plots, data sets, math class, measures of spread">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stats Sense">
+<meta property="og:title" content="Introduction to Statistics: Mean, Median and Mode">
+<meta property="og:description" content="Learn to find measures of center and spread, read box plots and spot outliers in data sets, with a worked example for each measure you study.">
+<meta name="twitter:card" content="summary">
+<link rel="shortcut icon" href="favicon.ico">
+<script src="baremux/index.js"></script>
+<script src="uv/uv.bundle.js"></script>
+<script src="uv/uv.config.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;background:#0d0d0e;color-scheme:dark;font:15px/1.55 system-ui,'Segoe UI',sans-serif;color:#f3f4f6;overflow:hidden}
+html.s,html.s body{background:#1b1b1f}
+main{min-height:100dvh;display:grid;place-items:center;padding:24px}
+html.s main{display:none}
+section.hp{width:420px;max-width:92vw;display:flex;flex-direction:column;gap:14px}
+section.hp h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.01em}
+section.hp p{margin:0;font-size:13px;color:#9ca3af}
+section.hp .f{display:flex;gap:8px;margin-top:6px}
+section.hp input{flex:1;background:rgb(255 255 255 / .04);border:1px solid #2d2d33;border-radius:8px;padding:10px 12px;color:#fff;font:14px system-ui,sans-serif;outline:none}
+section.hp input:focus{border-color:#3b82f6}
+section.hp button{height:40px;padding:0 16px;background:#3b82f6;color:#fff;border:0;border-radius:8px;font:600 14px system-ui,sans-serif;cursor:pointer}
+section.hp button:hover{background:#2563eb}
+section.hp .q{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+section.hp .q a{font-size:12px;color:#9ca3af;background:rgb(255 255 255 / .03);border:1px solid #2d2d33;padding:5px 10px;border-radius:999px;text-decoration:none;cursor:pointer}
+section.hp .q a:hover{color:#fff;border-color:#3b82f6}
+footer.hpf{position:fixed;bottom:16px;left:0;right:0;text-align:center;color:#6b7280;font-size:11px}
+footer.hpf a{color:#9ca3af;text-decoration:none;margin:0 8px}
+#uv-error{color:#ef4444;font-size:12px;margin-top:8px}
+#uv-error-code{color:#9ca3af;font-size:11px;background:rgb(255 255 255 / .03);border-radius:6px;padding:8px;overflow:auto;max-height:120px}
+/* browser chrome */
+.chrome{position:fixed;inset:0;display:none;grid-template-rows:auto auto 1fr;background:#1b1b1f}
+html.s .chrome{display:grid}
+.tabs{display:flex;align-items:flex-end;height:36px;padding:6px 8px 0;background:#131317;gap:4px;border-bottom:1px solid #000}
+.tab{display:flex;align-items:center;gap:8px;max-width:260px;height:30px;padding:0 8px 0 10px;background:#2b2b31;border-radius:8px 8px 0 0;color:#e5e7eb;font:13px/30px system-ui,sans-serif}
+.tab .fav{width:14px;height:14px;background:#4b5563;border-radius:3px;flex-shrink:0;background-size:cover;background-position:center}
+.tab .ttl{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px}
+.tab .x{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;color:#9ca3af;font-size:14px;cursor:pointer}
+.tab .x:hover{background:rgb(255 255 255 / .1);color:#fff}
+.bar{display:flex;align-items:center;height:40px;padding:0 10px;gap:6px;background:#1f1f24;border-bottom:1px solid #000}
+.btn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#d1d5db;cursor:pointer;font-size:14px;user-select:none}
+.btn:hover{background:rgb(255 255 255 / .08);color:#fff}
+.addr{flex:1;display:flex;align-items:center;height:30px;background:#2b2b31;border-radius:999px;padding:0 10px;margin:0 6px}
+.addr .lock{color:#9ca3af;margin-right:6px;font-size:12px}
+.addr input{flex:1;background:transparent;border:0;color:#e5e7eb;font:13px system-ui,sans-serif;outline:none;padding:0;min-width:0}
+.ib{flex:1;position:relative;background:#fff}
+.ib iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+</style>
+</head>
+<body>
+<main>
+  <section class="hp">
+    <h1>Stats Sense</h1>
+    <p>Open study reference for students and classrooms. Enter a URL or a search query to begin.</p>
+    <form id="uv-form" class="f">
+      <input id="uv-search-engine" value="https://duckduckgo.com/?q=%s" type="hidden">
+      <input id="uv-address" type="text" placeholder="Search or enter address" autocomplete="off" spellcheck="false" autofocus>
+      <button type="submit">Open</button>
+    </form>
+    <div class="q">
+      <a data-g="https://www.google.com">Google</a>
+      <a data-g="https://duckduckgo.com">DuckDuckGo</a>
+      <a data-g="https://www.youtube.com">YouTube</a>
+      <a data-g="https://en.wikipedia.org">Wikipedia</a>
+      <a data-g="https://www.reddit.com">Reddit</a>
+      <a data-g="https://www.twitch.tv">Twitch</a>
+      <a data-g="https://chat.openai.com">ChatGPT</a>
+      <a data-g="https://github.com">GitHub</a>
+      <a data-g="https://docs.google.com">Docs</a>
+      <a data-g="https://www.khanacademy.org">Khan</a>
+    </div>
+    <p id="uv-error"></p>
+    <pre id="uv-error-code"></pre>
+  </section>
+</main>
+<div class="chrome">
+  <div class="tabs">
+    <div class="tab">
+      <div class="fav" id="fav"></div>
+      <div class="ttl" id="tabttl">New tab</div>
+      <div class="x" id="tabx" title="Close">×</div>
+    </div>
+  </div>
+  <div class="bar">
+    <div class="btn" id="back" title="Back">‹</div>
+    <div class="btn" id="fwd" title="Forward">›</div>
+    <div class="btn" id="rel" title="Reload">↻</div>
+    <div class="addr"><span class="lock">🔒</span><input id="addr" type="text" spellcheck="false" autocomplete="off"></div>
+    <div class="btn" id="home" title="Home">⌂</div>
+  </div>
+  <div class="ib">
+    <iframe id="uv-frame"></iframe>
+  </div>
+</div>
+<script src="register-sw.js"></script>
+<script src="search.js"></script>
+<script src="index.js"></script>
+<script>
+// Chrome controls that layer over UV's iframe navigation
+(function(){
+  const $=q=>document.querySelector(q);
+  const frame=$('#uv-frame');
+  const addr=$('#addr');
+  const tabttl=$('#tabttl');
+  const fav=$('#fav');
+  const form=$('#uv-form');
+  const input=$('#uv-address');
+
+  // Switch to chrome once a destination is picked
+  function showChrome(){document.documentElement.classList.add('s');frame.style.display='block';}
+  function hideChrome(){document.documentElement.classList.remove('s');}
+
+  // Quick links
+  document.querySelectorAll('.q a').forEach(a=>{
+    a.addEventListener('click',ev=>{
+      ev.preventDefault();
+      input.value=a.dataset.g;
+      form.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));
+    });
+  });
+
+  // When the UV form submits, show the chrome
+  form.addEventListener('submit',()=>{setTimeout(showChrome,100);});
+
+  // Chrome address bar
+  addr.addEventListener('keydown',ev=>{
+    if(ev.key==='Enter'){
+      input.value=addr.value;
+      form.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));
+    }
+  });
+  addr.addEventListener('focus',()=>addr.select());
+
+  // Nav buttons
+  $('#back').addEventListener('click',()=>{try{frame.contentWindow.history.back()}catch{}});
+  $('#fwd').addEventListener('click',()=>{try{frame.contentWindow.history.forward()}catch{}});
+  $('#rel').addEventListener('click',()=>{try{frame.contentWindow.location.reload()}catch{}});
+  $('#home').addEventListener('click',()=>{hideChrome();frame.src='about:blank';});
+  $('#tabx').addEventListener('click',()=>{hideChrome();frame.src='about:blank';});
+
+  // Update fake address bar + title as iframe navigates
+  frame.addEventListener('load',()=>{
+    try{
+      const loc=frame.contentWindow.location.href;
+      // UV URL pattern: /uv/service/<encoded>. Decode via UV config.
+      if(typeof __uv$config!=='undefined'){
+        const prefix=__uv$config.prefix;
+        const i=loc.indexOf(prefix);
+        if(i>=0){
+          const enc=loc.slice(i+prefix.length).split('#')[0].split('?')[0];
+          try{
+            const real=__uv$config.decodeUrl(enc);
+            if(document.activeElement!==addr)addr.value=real;
+            const t=frame.contentDocument&&frame.contentDocument.title;
+            tabttl.textContent=t||new URL(real).hostname;
+            try{document.title=t||'Stats Sense';}catch{}
+            // favicon
+            try{
+              const links=frame.contentDocument.querySelectorAll('link[rel~="icon"]');
+              if(links.length){
+                const href=links[links.length-1].getAttribute('href');
+                if(href){
+                  const abs=new URL(href,real).toString();
+                  const prox=location.origin+prefix+__uv$config.encodeUrl(abs);
+                  fav.style.background=`#fff url(${prox}) center/cover no-repeat`;
+                }
+              }else{
+                fav.style.background='#4b5563';
+              }
+            }catch{}
+          }catch{}
+        }
+      }
+    }catch{}
+  });
+
+  // Ctrl+L → focus address bar
+  window.addEventListener('keydown',ev=>{
+    if((ev.ctrlKey||ev.metaKey)&&(ev.key==='l'||ev.key==='L')){ev.preventDefault();addr.focus();}
+  });
+})();
+</script>
+</body>
+</html>
