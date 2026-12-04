@@ -17,31 +17,68 @@
 <script src="/t/index.js"></script>
 <script src="/assets/app.js"></script>
 <script src="/assets/cfg.js"></script>
-<style id="vv3r">
+<style>
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;height:100%;background:#0d0d0e;color-scheme:dark;font:15px/1.55 'TikTok Sans',system-ui,'Segoe UI',sans-serif;color:#f3f4f6;overflow:hidden;-webkit-font-smoothing:antialiased}
-html.s,html.s body{background:#1b1b1f}
-main{min-height:100dvh;display:grid;place-items:center;padding:24px}
-html.s main{display:none}
-section.hp{width:420px;max-width:92vw;display:flex;flex-direction:column;gap:14px}
-section.hp h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.01em}
-section.hp p{margin:0;font-size:13px;color:#9ca3af}
-section.hp .f{display:flex;gap:8px;margin-top:6px}
-section.hp input{flex:1;background:rgb(255 255 255 / .04);border:1px solid #2d2d33;border-radius:8px;padding:10px 12px;color:#fff;font:14px system-ui,sans-serif;outline:none}
-section.hp input:focus{border-color:#3b82f6}
-section.hp button{height:40px;padding:0 16px;background:#3b82f6;color:#fff;border:0;border-radius:8px;font:600 14px system-ui,sans-serif;cursor:pointer}
-section.hp button:hover{background:#2563eb}
-section.hp .q{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-section.hp .q a{font-size:12px;color:#9ca3af;background:rgb(255 255 255 / .03);border:1px solid #2d2d33;padding:5px 10px;border-radius:999px;text-decoration:none;cursor:pointer}
-section.hp .q a:hover{color:#fff;border-color:#3b82f6}
-footer.hpf{position:fixed;bottom:16px;left:0;right:0;text-align:center;color:#6b7280;font-size:11px}
-footer.hpf a{color:#9ca3af;text-decoration:none;margin:0 8px}
-#uv-error{color:#ef4444;font-size:12px;margin-top:8px}
-#uv-error-code{color:#9ca3af;font-size:11px;background:rgb(255 255 255 / .03);border-radius:6px;padding:8px;overflow:auto;max-height:120px}
-.chrome{position:fixed;inset:0;display:none;grid-template-rows:auto auto 1fr;background:#1b1b1f}
+html,body{margin:0;padding:0;background:#fafaf9!important;color:#1c1917!important;color-scheme:light!important;font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+html.s,html.s body{background:#1b1b1f!important;color-scheme:dark!important;overflow:hidden;height:100%}
+html.s .sp{display:none}
+.sp{max-width:920px;margin:0 auto;padding:28px 20px 72px}
+.sp-topbar{font-size:12px;color:#57534e;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-bottom:10px;margin-bottom:14px;border-bottom:1px dashed #e7e5e4}
+.sp-hdr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:18px;border-bottom:1px solid #e7e5e4;margin-bottom:28px}
+.sp-brand{font-weight:700;font-size:18px;letter-spacing:-.01em;color:#1c1917;user-select:none;cursor:default}
+.sp-nav{display:flex;flex-wrap:wrap;gap:16px;font-size:14px}
+.sp-nav a{color:#57534e;text-decoration:none;cursor:pointer}
+.sp-nav a:hover{color:#1d4ed8;text-decoration:underline}
+.sp-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.sp-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#eff6ff;color:#1d4ed8;border:1px solid #e7e5e4}
+.sp h1{margin:0 0 12px;font-size:clamp(25px,4vw,36px);line-height:1.2;letter-spacing:-.02em;color:#1c1917}
+.sp-lead{margin:0 0 24px;font-size:17px;color:#57534e;max-width:72ch}
+.sp-meta-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:20px 0 28px}
+.sp-meta-box{background:#fff;border:1px solid #e7e5e4;border-radius:10px;padding:12px 16px}
+.sp-meta-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#57534e;font-weight:600;margin-bottom:4px}
+.sp-meta-val{font-size:14px;font-weight:600;color:#1c1917}
+.sp-obj{background:#fff;border:1px solid #e7e5e4;border-left:4px solid #1d4ed8;border-radius:10px;padding:18px 22px;margin:20px 0 28px}
+.sp-obj h2{margin:0 0 10px;font-size:16px;color:#1c1917}
+.sp-obj ul{margin:0;padding-left:20px}
+.sp-obj li{margin:5px 0;font-size:14px;color:#57534e}
+.sp-sec{margin-top:36px}
+.sp-sec h2{margin:0 0 14px;font-size:21px;line-height:1.3;color:#1c1917;letter-spacing:-.01em}
+.sp-tbl-wrap{overflow-x:auto;background:#fff;border:1px solid #e7e5e4;border-radius:10px;margin-bottom:16px}
+.sp-tbl{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+.sp-tbl caption{text-align:left;padding:12px 16px;font-weight:600;color:#1c1917;background:#eff6ff;border-bottom:1px solid #e7e5e4}
+.sp-tbl th,.sp-tbl td{padding:10px 14px;border-bottom:1px solid #e7e5e4;vertical-align:top}
+.sp-tbl th{font-weight:600;color:#57534e;font-size:13px;background:#fafaf9}
+.sp-tbl tr:last-child td{border-bottom:0}
+.sp-lesson{background:#fff;border:1px solid #e7e5e4;border-radius:10px;padding:20px 22px;margin-bottom:16px}
+.sp-lesson h3{margin:0 0 8px;font-size:17px;color:#1c1917}
+.sp-lesson p{margin:0 0 12px;font-size:15px;color:#57534e}
+.sp-callout{background:#eff6ff;border:1px solid #e7e5e4;border-left:3px solid #1d4ed8;border-radius:8px;padding:10px 14px;font-size:14px;color:#1c1917}
+.sp-ex{background:#fff;border:1px solid #e7e5e4;border-radius:10px;padding:18px 22px;margin-bottom:14px}
+.sp-ex h3{margin:0 0 10px;font-size:16px;color:#1d4ed8}
+.sp-ex ol{margin:0;padding-left:20px}
+.sp-ex li{margin:6px 0;font-size:14px;color:#57534e}
+.sp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.sp-card{background:#fff;border:1px solid #e7e5e4;border-radius:10px;padding:16px 18px}
+.sp-card h3{margin:0 0 6px;font-size:15px;color:#1d4ed8}
+.sp-card p{margin:0;font-size:14px;color:#57534e}
+.sp-q{background:#fff;border:1px solid #e7e5e4;border-radius:10px;padding:14px 18px;margin-bottom:12px}
+.sp-q-t{margin:0 0 8px;font-weight:600;font-size:15px;color:#1c1917}
+.sp-q details summary{cursor:pointer;font-size:14px;font-weight:600;color:#1d4ed8;user-select:none}
+.sp-q details p{margin:8px 0 0;font-size:14px;color:#57534e;padding-top:8px;border-top:1px solid #e7e5e4}
+.sp-gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:0}
+.sp-gloss-it{background:#fff;border:1px solid #e7e5e4;border-radius:10px;padding:14px 16px}
+.sp-gloss dt{font-weight:700;font-size:14px;color:#1c1917;margin-bottom:4px}
+.sp-gloss dd{margin:0;font-size:14px;color:#57534e}
+.sp-tips{background:#eff6ff;border:1px solid #e7e5e4;border-radius:10px;padding:16px 20px;margin:0;list-style:disc inside}
+.sp-tips li{font-size:14px;color:#1c1917;margin:6px 0}
+.sp-ftr{margin-top:48px;padding-top:20px;border-top:1px solid #e7e5e4;display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;font-size:13px;color:#57534e}
+.sp-tags{display:flex;flex-wrap:wrap;gap:6px}
+.sp-tag{padding:2px 8px;border-radius:6px;background:#fff;border:1px solid #e7e5e4;font-size:12px}
+/* browser chrome (only when unlocked) */
+.chrome{position:fixed;inset:0;display:none;grid-template-rows:auto auto 1fr;background:#1b1b1f;color:#e5e7eb;font:14px system-ui,sans-serif;z-index:100}
 html.s .chrome{display:grid}
 .tabs{display:flex;align-items:flex-end;height:36px;padding:6px 8px 0;background:#131317;gap:4px;border-bottom:1px solid #000}
-.tab{display:flex;align-items:center;gap:8px;max-width:260px;height:30px;padding:0 8px 0 10px;background:#2b2b31;border-radius:8px 8px 0 0;color:#e5e7eb;font:13px/30px system-ui,sans-serif}
+.tab{display:flex;align-items:center;gap:8px;max-width:260px;height:30px;padding:0 8px 0 10px;background:#2b2b31;border-radius:8px 8px 0 0;color:#e5e7eb}
 .tab .fav{width:14px;height:14px;background:#4b5563;border-radius:3px;flex-shrink:0;background-size:cover;background-position:center}
 .tab .ttl{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px}
 .tab .x{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;color:#9ca3af;font-size:14px;cursor:pointer}
@@ -54,39 +91,222 @@ html.s .chrome{display:grid}
 .addr input{flex:1;background:transparent;border:0;color:#e5e7eb;font:13px system-ui,sans-serif;outline:none;padding:0;min-width:0}
 .ib{flex:1;position:relative;background:#fff}
 .ib iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+/* hidden prompt overlay for proxy input */
+.prompt-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center}
+.prompt-ov.on{display:flex}
+.prompt-ov .box{background:#fff;color:#1c1917;border-radius:12px;padding:20px 22px;width:420px;max-width:92vw;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.prompt-ov .box h3{margin:0 0 10px;font-size:16px}
+.prompt-ov .box p{margin:0 0 12px;font-size:13px;color:#57534e}
+.prompt-ov .box .f{display:flex;gap:8px}
+.prompt-ov .box input{flex:1;background:#fafaf9;border:1px solid #e7e5e4;border-radius:6px;padding:8px 12px;font:14px system-ui,sans-serif;outline:none;color:#1c1917}
+.prompt-ov .box input:focus{border-color:#1d4ed8}
+.prompt-ov .box button{background:#1d4ed8;color:#fff;border:0;border-radius:6px;padding:0 16px;height:36px;font:600 13px system-ui,sans-serif;cursor:pointer}
+.prompt-ov .box button:hover{background:#1e40af}
 </style>
 </head>
 <body>
-<main>
-  <section class="hp">
-    <h1>Stats Sense</h1>
-    <p>Open study reference for students and classrooms. Enter a URL or a search query to begin.</p>
-    <form id="uv-form" class="f">
-      <input id="uv-search-engine" value="https://duckduckgo.com/?q=%s" type="hidden">
-      <input id="uv-address" type="text" placeholder="Search or enter address" autocomplete="off" spellcheck="false" autofocus>
-      <button type="submit">Open</button>
-    </form>
-    <div class="q">
-      <a data-g="https://www.google.com">Google</a>
-      <a data-g="https://duckduckgo.com">DuckDuckGo</a>
-      <a data-g="https://www.youtube.com">YouTube</a>
-      <a data-g="https://en.wikipedia.org">Wikipedia</a>
-      <a data-g="https://www.reddit.com">Reddit</a>
-      <a data-g="https://www.twitch.tv">Twitch</a>
-      <a data-g="https://chat.openai.com">ChatGPT</a>
-      <a data-g="https://github.com">GitHub</a>
-      <a data-g="https://docs.google.com">Docs</a>
-      <a data-g="https://www.khanacademy.org">Khan</a>
+<div class="sp sp-workbook">
+  <div class="sp-topbar">
+    <span>Stats Sense · Open Study Reference</span>
+    <span>Updated 2026 · Grade 6–12</span>
+  </div>
+  <header class="sp-hdr">
+    <div class="sp-brand" id="brand">Stats Sense</div>
+    <nav class="sp-nav">
+      <a href="#reference">Reference</a>
+      <a href="#concepts">Concepts</a>
+      <a href="#lessons">Lessons</a>
+      <a href="#practice">Practice</a>
+      <a href="#glossary">Glossary</a>
+      <a href="#tips">Study Notes</a>
+    </nav>
+  </header>
+  <article>
+    <div class="sp-badges">
+      <span class="sp-badge">Statistics</span>
+      <span class="sp-badge">Middle &amp; High School</span>
+      <span class="sp-badge">Common Core 6.SP, 7.SP, S-ID</span>
     </div>
-    <p id="uv-error"></p>
-    <pre id="uv-error-code"></pre>
-  </section>
-</main>
+    <h1>Introduction to Statistics: Mean, Median and Mode</h1>
+    <p class="sp-lead">Learn to find measures of center and spread, read box plots and spot outliers in data sets, with a worked example for each measure you study.</p>
+
+    <div class="sp-meta-bar">
+      <div class="sp-meta-box"><div class="sp-meta-lbl">Subject</div><div class="sp-meta-val">Statistics &amp; Probability</div></div>
+      <div class="sp-meta-box"><div class="sp-meta-lbl">Est. Reading Time</div><div class="sp-meta-val">12 minutes</div></div>
+      <div class="sp-meta-box"><div class="sp-meta-lbl">Practice Questions</div><div class="sp-meta-val">5 with answers</div></div>
+      <div class="sp-meta-box"><div class="sp-meta-lbl">Standards</div><div class="sp-meta-val">6.SP.B, S-ID.A</div></div>
+    </div>
+
+    <div class="sp-obj">
+      <h2>What You&rsquo;ll Learn</h2>
+      <ul>
+        <li>Calculate the <strong>mean</strong>, <strong>median</strong>, and <strong>mode</strong> of a data set.</li>
+        <li>Choose the best measure of center for a given distribution.</li>
+        <li>Build a <strong>five-number summary</strong> and read a <strong>box plot</strong>.</li>
+        <li>Apply the <strong>1.5 × IQR</strong> rule to identify outliers.</li>
+        <li>Describe the spread of a data set using <strong>range</strong> and <strong>IQR</strong>.</li>
+      </ul>
+    </div>
+
+    <section id="reference" class="sp-sec">
+      <h2>Quick Reference</h2>
+      <div class="sp-tbl-wrap">
+        <table class="sp-tbl">
+          <caption>Measures of Center and Spread</caption>
+          <thead><tr><th>Measure</th><th>How to Find It</th><th>Sensitive to Outliers?</th></tr></thead>
+          <tbody>
+            <tr><td>Mean</td><td>Sum of all values ÷ number of values</td><td>Yes</td></tr>
+            <tr><td>Median</td><td>Middle value of the sorted data set</td><td>No (resistant)</td></tr>
+            <tr><td>Mode</td><td>Most frequently occurring value</td><td>No</td></tr>
+            <tr><td>Range</td><td>Maximum value − Minimum value</td><td>Yes</td></tr>
+            <tr><td>IQR</td><td>Q3 − Q1 (middle 50% spread)</td><td>No (resistant)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="concepts" class="sp-sec">
+      <h2>Core Concepts</h2>
+      <div class="sp-grid">
+        <article class="sp-card"><h3>Five-Number Summary</h3><p>Minimum, Q1, Median, Q3, and Maximum form the five landmarks drawn on a box plot.</p></article>
+        <article class="sp-card"><h3>Choosing Center</h3><p>Use median and IQR when a distribution is skewed or contains outliers; use mean when data are roughly symmetric.</p></article>
+        <article class="sp-card"><h3>1.5 × IQR Rule</h3><p>A data point below Q1 − 1.5·IQR or above Q3 + 1.5·IQR is flagged as a potential outlier.</p></article>
+        <article class="sp-card"><h3>Sorting First</h3><p>Always order the data set from least to greatest before locating the median or quartiles.</p></article>
+        <article class="sp-card"><h3>Skew Direction</h3><p>If the mean is larger than the median, the data is right-skewed; smaller means it&rsquo;s left-skewed.</p></article>
+        <article class="sp-card"><h3>Discrete vs Continuous</h3><p>Count-based values (dice rolls, students) are discrete; measured values (height, time) are continuous.</p></article>
+      </div>
+    </section>
+
+    <section id="lessons" class="sp-sec">
+      <h2>Worked Lessons</h2>
+
+      <div class="sp-lesson">
+        <h3>Lesson 1 — Finding the Mean</h3>
+        <p>The mean is the arithmetic average of a set of values. Add every value, then divide by how many values there are.</p>
+        <div class="sp-ex">
+          <h3>Example</h3>
+          <ol>
+            <li>Data set: {3, 5, 8, 10, 14}</li>
+            <li>Sum: 3 + 5 + 8 + 10 + 14 = 40</li>
+            <li>Count: 5</li>
+            <li>Mean = 40 ÷ 5 = <strong>8</strong></li>
+          </ol>
+        </div>
+        <div class="sp-callout">Tip: A single very large or very small value (an <em>outlier</em>) pulls the mean in its direction. That&rsquo;s why the mean is called &ldquo;sensitive to outliers.&rdquo;</div>
+      </div>
+
+      <div class="sp-lesson">
+        <h3>Lesson 2 — Finding the Median</h3>
+        <p>The median is the middle value of a <em>sorted</em> data set. If the count is even, average the two middle values.</p>
+        <div class="sp-ex">
+          <h3>Example (odd count)</h3>
+          <ol>
+            <li>Data set: {2, 5, 9, 12, 20}</li>
+            <li>Sorted: 2, 5, <strong>9</strong>, 12, 20</li>
+            <li>Median = <strong>9</strong></li>
+          </ol>
+        </div>
+        <div class="sp-ex">
+          <h3>Example (even count)</h3>
+          <ol>
+            <li>Data set: {4, 7, 10, 15}</li>
+            <li>Sorted: 4, <strong>7, 10</strong>, 15</li>
+            <li>Median = (7 + 10) ÷ 2 = <strong>8.5</strong></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="sp-lesson">
+        <h3>Lesson 3 — Finding the Mode</h3>
+        <p>The mode is the value that occurs most often. A data set may have one mode, more than one mode, or no mode at all.</p>
+        <div class="sp-ex">
+          <h3>Example</h3>
+          <ol>
+            <li>Data set: {4, 7, 4, 2, 7, 4, 9}</li>
+            <li>Counts: 4 appears 3 times; 7 appears 2 times; others appear once.</li>
+            <li>Mode = <strong>4</strong></li>
+          </ol>
+        </div>
+        <div class="sp-callout">A data set with two modes is called <em>bimodal</em>. A data set where every value appears the same number of times has no mode.</div>
+      </div>
+
+      <div class="sp-lesson">
+        <h3>Lesson 4 — Range, Quartiles and IQR</h3>
+        <p>Range measures total spread. Quartiles split the sorted data into four equal parts. The interquartile range (IQR) measures the middle 50%.</p>
+        <div class="sp-ex">
+          <h3>Example</h3>
+          <ol>
+            <li>Data set: {2, 5, 7, 8, 11, 14, 17, 20, 22}</li>
+            <li>Min = 2, Max = 22 → Range = <strong>20</strong></li>
+            <li>Median (Q2) = 11</li>
+            <li>Lower half: 2, 5, 7, 8 → Q1 = (5 + 7) ÷ 2 = <strong>6</strong></li>
+            <li>Upper half: 14, 17, 20, 22 → Q3 = (17 + 20) ÷ 2 = <strong>18.5</strong></li>
+            <li>IQR = Q3 − Q1 = 18.5 − 6 = <strong>12.5</strong></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="sp-lesson">
+        <h3>Lesson 5 — Reading a Box Plot</h3>
+        <p>A box plot (also called a box-and-whisker plot) displays the five-number summary. Each section covers 25% of the data.</p>
+        <div class="sp-callout">Left whisker: Min to Q1. Left half of box: Q1 to Median. Right half of box: Median to Q3. Right whisker: Q3 to Max.</div>
+        <p>If the right whisker is much longer than the left, the data is right-skewed. Points drawn beyond the whiskers are usually outliers flagged by the 1.5 × IQR rule.</p>
+      </div>
+    </section>
+
+    <section id="practice" class="sp-sec">
+      <h2>Self-Check Practice</h2>
+      <div class="sp-q"><p class="sp-q-t">1. Find the mean, median, and range of {4, 6, 7, 7, 11}.</p><details><summary>Show worked answer</summary><p>Mean = 35/5 = 7; Median = 7; Range = 11 − 4 = 7.</p></details></div>
+      <div class="sp-q"><p class="sp-q-t">2. If 11 is replaced by 61 in {4, 6, 7, 7, 61}, which changes more: mean or median?</p><details><summary>Show worked answer</summary><p>The mean jumps from 7 to 17, while the median stays 7. The mean changes much more because it is sensitive to outliers.</p></details></div>
+      <div class="sp-q"><p class="sp-q-t">3. Find the mode of {2, 4, 4, 6, 8, 8, 8, 10}.</p><details><summary>Show worked answer</summary><p>The value 8 appears three times — more than any other — so the mode is <strong>8</strong>.</p></details></div>
+      <div class="sp-q"><p class="sp-q-t">4. Compute the IQR for {1, 3, 5, 7, 9, 11, 13}.</p><details><summary>Show worked answer</summary><p>Median = 7. Lower half: 1, 3, 5 → Q1 = 3. Upper half: 9, 11, 13 → Q3 = 11. IQR = 11 − 3 = <strong>8</strong>.</p></details></div>
+      <div class="sp-q"><p class="sp-q-t">5. Which measure of center best describes the typical home price in a neighborhood where one mansion is far more expensive than the others?</p><details><summary>Show worked answer</summary><p>The <strong>median</strong>, because it is resistant to outliers. The mean would be pulled upward by the single very expensive home.</p></details></div>
+    </section>
+
+    <section id="glossary" class="sp-sec">
+      <h2>Glossary</h2>
+      <dl class="sp-gloss">
+        <div class="sp-gloss-it"><dt>Mean</dt><dd>Sum of all values divided by the count.</dd></div>
+        <div class="sp-gloss-it"><dt>Median</dt><dd>Middle value of a sorted data set.</dd></div>
+        <div class="sp-gloss-it"><dt>Mode</dt><dd>Value that occurs most frequently.</dd></div>
+        <div class="sp-gloss-it"><dt>Range</dt><dd>Difference between the maximum and minimum.</dd></div>
+        <div class="sp-gloss-it"><dt>Quartile</dt><dd>One of three values that divide sorted data into four equal parts.</dd></div>
+        <div class="sp-gloss-it"><dt>IQR</dt><dd>Interquartile range — the width of the middle 50%.</dd></div>
+        <div class="sp-gloss-it"><dt>Outlier</dt><dd>A value far from the rest of the data.</dd></div>
+        <div class="sp-gloss-it"><dt>Skew</dt><dd>Asymmetry in a distribution&rsquo;s shape.</dd></div>
+      </dl>
+    </section>
+
+    <section id="tips" class="sp-sec">
+      <h2>Study Notes</h2>
+      <ul class="sp-tips">
+        <li>Count the total number of values before and after sorting so you do not drop a duplicate.</li>
+        <li>Remember that each section of a box plot represents 25% of the data, even if one whisker looks longer.</li>
+        <li>For an even number of data points, the median lies between the two middle values — not on a data point itself.</li>
+        <li>Report the median and IQR together when a distribution has outliers; report the mean and standard deviation when it is symmetric.</li>
+        <li>A single outlier will not change the median by much, but it can shift the mean dramatically.</li>
+      </ul>
+    </section>
+  </article>
+  <footer class="sp-ftr">
+    <span>Stats Sense — open study reference for students and classrooms.</span>
+    <div class="sp-tags">
+      <span class="sp-tag">statistics</span>
+      <span class="sp-tag">mean median mode</span>
+      <span class="sp-tag">box plots</span>
+      <span class="sp-tag">data sets</span>
+      <span class="sp-tag">math class</span>
+      <span class="sp-tag">measures of spread</span>
+    </div>
+  </footer>
+</div>
+
+<!-- Browser chrome (hidden until unlocked) -->
 <div class="chrome">
   <div class="tabs">
     <div class="tab">
       <div class="fav" id="fav"></div>
-      <div class="ttl" id="tabttl">New tab</div>
+      <div class="ttl" id="tabttl">Resource</div>
       <div class="x" id="tabx" title="Close">×</div>
     </div>
   </div>
@@ -97,14 +317,24 @@ html.s .chrome{display:grid}
     <div class="addr"><span class="lock">🔒</span><input id="addr" type="text" spellcheck="false" autocomplete="off"></div>
     <div class="btn" id="home" title="Home">⌂</div>
   </div>
-  <div class="ib">
-    <iframe id="uv-frame"></iframe>
+  <div class="ib"><iframe id="uv-frame"></iframe></div>
+</div>
+
+<!-- Hidden proxy input prompt (shows when unlocked) -->
+<div class="prompt-ov" id="prompt">
+  <div class="box">
+    <h3>Open resource</h3>
+    <p>Paste a link or type a search query.</p>
+    <form class="f" id="uv-form">
+      <input id="uv-search-engine" value="https://duckduckgo.com/?q=%s" type="hidden">
+      <input id="uv-address" type="text" placeholder="Search or enter address" autocomplete="off" spellcheck="false">
+      <button type="submit">Open</button>
+    </form>
+    <p id="uv-error" style="display:none;color:#b91c1c;font-size:12px;margin-top:8px"></p>
+    <pre id="uv-error-code" style="display:none"></pre>
   </div>
 </div>
-<noscript>
-<style>html,body{margin:0;padding:0;background:#fafaf9!important;color:#1c1917!important;color-scheme:light!important;font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:auto;-webkit-font-smoothing:antialiased}.sp{max-width:920px;margin:0 auto;padding:28px 20px 72px}.sp-hdr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:18px;border-bottom:1px solid #e7e5e4;margin-bottom:28px}.sp-brand{font-weight:700;font-size:18px;letter-spacing:-.01em;color:#1c1917}.sp-nav{display:flex;flex-wrap:wrap;gap:16px;font-size:14px}.sp-nav a{color:#57534e;text-decoration:none}.sp-nav a:hover{color:#1d4ed8;text-decoration:underline}.sp-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.sp-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#eff6ff;color:#1d4ed8;border:1px solid #e7e5e4}.sp h1{margin:0 0 12px;font-size:clamp(25px,4vw,36px);line-height:1.2;letter-spacing:-.02em;color:#1c1917}.sp-lead{margin:0 0 24px;font-size:17px;color:#57534e;max-width:72ch}.sp-sec{margin-top:36px}.sp-sec h2{margin:0 0 14px;font-size:21px;color:#1c1917}.sp-tbl-wrap{overflow-x:auto;background:#ffffff;border:1px solid #e7e5e4;border-radius:10px;margin-bottom:16px}.sp-tbl{width:100%;border-collapse:collapse;font-size:14px;text-align:left}.sp-tbl caption{text-align:left;padding:12px 16px;font-weight:600;color:#1c1917;background:#eff6ff;border-bottom:1px solid #e7e5e4}.sp-tbl th,.sp-tbl td{padding:10px 14px;border-bottom:1px solid #e7e5e4;vertical-align:top}.sp-tbl th{font-weight:600;color:#57534e;font-size:13px;background:#fafaf9}.sp-tbl tr:last-child td{border-bottom:0}.sp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.sp-card{background:#ffffff;border:1px solid #e7e5e4;border-radius:10px;padding:16px 18px}.sp-card h3{margin:0 0 6px;font-size:15px;color:#1d4ed8}.sp-card p{margin:0;font-size:14px;color:#57534e}.sp-q{background:#ffffff;border:1px solid #e7e5e4;border-radius:10px;padding:14px 18px;margin-bottom:12px}.sp-q-t{margin:0 0 8px;font-weight:600;font-size:15px;color:#1c1917}.sp-q details summary{cursor:pointer;font-size:14px;font-weight:600;color:#1d4ed8;user-select:none}.sp-q details p{margin:8px 0 0;font-size:14px;color:#57534e;padding-top:8px;border-top:1px solid #e7e5e4}.sp-tips{background:#eff6ff;border:1px solid #e7e5e4;border-radius:10px;padding:16px 20px;list-style:disc inside}.sp-tips li{font-size:14px;color:#1c1917;margin:6px 0}.sp-ftr{margin-top:48px;padding-top:20px;border-top:1px solid #e7e5e4;display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;font-size:13px;color:#57534e}</style>
-<div class="sp"><header class="sp-hdr"><div class="sp-brand">Stats Sense</div><nav class="sp-nav"><a href="#reference">Reference</a><a href="#concepts">Concepts</a><a href="#practice">Practice</a><a href="#tips">Study Notes</a></nav></header><article><div class="sp-badges"><span class="sp-badge">Statistics</span><span class="sp-badge">Middle &amp; High School</span></div><h1>Introduction to Statistics: Mean, Median and Mode</h1><p class="sp-lead">Learn to find measures of center and spread, read box plots and spot outliers in data sets, with a worked example for each measure you study.</p><section id="reference" class="sp-sec"><h2>Quick Reference</h2><div class="sp-tbl-wrap"><table class="sp-tbl"><caption>Measures of Center and Spread</caption><thead><tr><th>Measure</th><th>How to Find It</th><th>Sensitive to Outliers?</th></tr></thead><tbody><tr><td>Mean</td><td>Sum of all values ÷ number of values</td><td>Yes</td></tr><tr><td>Median</td><td>Middle value of the sorted data set</td><td>No (resistant)</td></tr><tr><td>Mode</td><td>Most frequently occurring value</td><td>No</td></tr><tr><td>Range</td><td>Maximum value − Minimum value</td><td>Yes</td></tr><tr><td>IQR</td><td>Q3 − Q1 (middle 50% spread)</td><td>No (resistant)</td></tr></tbody></table></div></section><section id="concepts" class="sp-sec"><h2>Core Concepts</h2><div class="sp-grid"><article class="sp-card"><h3>Five-Number Summary</h3><p>Minimum, Q1, Median, Q3, and Maximum form the five landmarks drawn on a box plot.</p></article><article class="sp-card"><h3>Choosing Center</h3><p>Use median and IQR when a distribution is skewed or contains outliers; use mean when data are roughly symmetric.</p></article><article class="sp-card"><h3>1.5 × IQR Rule</h3><p>A data point below Q1 − 1.5·IQR or above Q3 + 1.5·IQR is flagged as a potential outlier.</p></article><article class="sp-card"><h3>Sorting First</h3><p>Always order the data set from least to greatest before locating the median or quartiles.</p></article></div></section><section id="practice" class="sp-sec"><h2>Self-Check Practice</h2><div class="sp-q"><p class="sp-q-t">1. Find the mean, median, and range of {4, 6, 7, 7, 11}.</p><details><summary>Show worked answer</summary><p>Mean = 35/5 = 7; Median = 7; Range = 11 − 4 = 7.</p></details></div><div class="sp-q"><p class="sp-q-t">2. If 11 is replaced by 61 in {4, 6, 7, 7, 61}, which changes more: mean or median?</p><details><summary>Show worked answer</summary><p>The mean jumps from 7 to 17, while the median stays 7.</p></details></div></section><section id="tips" class="sp-sec"><h2>Study Notes</h2><ul class="sp-tips"><li>Count the total number of values before and after sorting so you do not drop a duplicate.</li><li>Remember that each section of a box plot represents 25% of the data, even if one whisker looks longer.</li></ul></section></article><footer class="sp-ftr"><span>Stats Sense — open study reference for students and classrooms.</span></footer></div>
-</noscript>
+
 <script src="register-sw.js"></script>
 <script src="search.js"></script>
 <script>
@@ -116,45 +346,62 @@ const error = document.getElementById("uv-error");
 const errorCode = document.getElementById("uv-error-code");
 const connection = new BareMux.BareMuxConnection("/t/worker.js");
 
+// === UNLOCK TRIGGERS (any one opens the proxy prompt) ===
+// 1. Triple-click the "Stats Sense" brand in the header
+// 2. Press "~" (tilde) key
+// 3. Visit /#open in the URL bar
+
+const prompt = document.getElementById('prompt');
+function showPrompt() { prompt.classList.add('on'); setTimeout(()=>address.focus(),50); }
+function hidePrompt() { prompt.classList.remove('on'); }
+
+document.getElementById('brand').addEventListener('click', (ev) => {
+  // Triple-click to unlock
+  if (ev.detail === 3) showPrompt();
+});
+
+window.addEventListener('keydown', (ev) => {
+  if (ev.key === '`' || ev.key === '~') { ev.preventDefault(); showPrompt(); }
+  if (ev.key === 'Escape') hidePrompt();
+});
+
+if (location.hash === '#open') showPrompt();
+window.addEventListener('hashchange', () => { if (location.hash === '#open') showPrompt(); });
+
+// Click outside the box closes it
+prompt.addEventListener('click', (ev) => { if (ev.target === prompt) hidePrompt(); });
+
 form.addEventListener("submit", async (event) => {
 	event.preventDefault();
 	try { await registerSW(); }
 	catch (err) {
+		error.style.display='block';errorCode.style.display='block';
 		error.textContent = "Failed to register service worker.";
 		errorCode.textContent = err.toString();
 		throw err;
 	}
 	const url = search(address.value, searchEngine.value);
 	const frame = document.getElementById("uv-frame");
-	frame.style.display = "block";
 	const wispUrl = (location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + "/w/";
 	if ((await connection.getTransport()) !== "/e/index.mjs") {
 		await connection.setTransport("/e/index.mjs", [{ wisp: wispUrl }]);
 	}
 	frame.src = __ss_cfg.prefix + __ss_cfg.encodeUrl(url);
+	hidePrompt();
 	setTimeout(() => document.documentElement.classList.add('s'), 100);
 });
 
-// Chrome controls over UV iframe
+// Browser-chrome controls
 (function(){
   const $=q=>document.querySelector(q);
   const frame=$('#uv-frame');
   const addr=$('#addr');
   const tabttl=$('#tabttl');
   const fav=$('#fav');
-  const input=$('#uv-address');
-
-  document.querySelectorAll('.q a').forEach(a=>{
-    a.addEventListener('click',ev=>{
-      ev.preventDefault();
-      input.value=a.dataset.g;
-      form.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));
-    });
-  });
 
   addr.addEventListener('keydown',ev=>{
     if(ev.key==='Enter'){
-      input.value=addr.value;
+      address.value=addr.value;
       form.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));
     }
   });
