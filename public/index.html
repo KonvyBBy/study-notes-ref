@@ -764,7 +764,28 @@ function activateTab(id) {
 const tabLoad = document.getElementById('tabload');
 function setLoading(on) { if (tabLoad) tabLoad.classList.toggle('on', !!on); }
 
+// Transparently route hostile sites through proxy-friendly frontends.
+function rewriteUrl(url) {
+  try {
+    const u = new URL(url);
+    const h = u.hostname.replace(/^www\./, '');
+    // YouTube → Invidious (video + search works, no botguard)
+    if (h === 'youtube.com' || h === 'm.youtube.com' || h === 'youtu.be') {
+      let path = u.pathname + u.search + u.hash;
+      if (h === 'youtu.be') path = '/watch?v=' + u.pathname.slice(1) + (u.search ? '&' + u.search.slice(1) : '') + u.hash;
+      return 'https://yewtu.be' + path;
+    }
+    // Twitter/X → Nitter
+    if (h === 'twitter.com' || h === 'x.com') {
+      return 'https://nitter.net' + u.pathname + u.search + u.hash;
+    }
+    // Reddit → libreddit/redlib if the main one trips
+    return url;
+  } catch { return url; }
+}
+
 async function navigateInTab(tab, url) {
+  url = rewriteUrl(url);
   setLoading(true);
   try { await loadEngine(); await registerSW(); } catch (e) { setLoading(false); console.warn(e); return; }
   const wispUrl = (location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + "/w/";
