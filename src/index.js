@@ -115,7 +115,7 @@ const CUSTOM_SW = `/*cache worker*/
 importScripts('/assets/app.js');
 importScripts('/assets/cfg.js');
 importScripts('/assets/sw-core.js');
-const _core = new __ss_SW();
+const _core = new UVServiceWorker();
 async function h(event) {
 	if (_core.route(event)) return await _core.fetch(event);
 	return await fetch(event.request);
@@ -129,15 +129,12 @@ app.get("/sw.js", (_req, res) => {
 	res.end(CUSTOM_SW);
 });
 // UV's uv.sw.js (the UVServiceWorker class file) — scrubbed
-app.get("/assets/sw-core.js", (_req, res) => {
-	// scrubbed uv.sw.js contents
-	sendJS(res, assets.swCore, "public, max-age=3600");
-});
+app.get("/assets/sw-core.js", (_req, res) => sendJS(res, assets.swCore, "no-store"));
 
-// UV internals remapped under /assets/ with scrubbed global name
-app.get("/assets/app.js", (_req, res) => sendJS(res, assets.bundle, "public, max-age=3600"));
-app.get("/assets/h.js", (_req, res) => sendJS(res, assets.handler, "public, max-age=3600"));
-app.get("/assets/c.js", (_req, res) => sendJS(res, assets.client, "public, max-age=3600"));
+// UV internals remapped under /assets/
+app.get("/assets/app.js", (_req, res) => sendJS(res, assets.bundle, "no-store"));
+app.get("/assets/h.js", (_req, res) => sendJS(res, assets.handler, "no-store"));
+app.get("/assets/c.js", (_req, res) => sendJS(res, assets.client, "no-store"));
 app.get("/assets/cfg.js", (_req, res) => sendJS(res, assets.config));
 
 // Baremux + Epoxy under short undercover prefixes. Baremux is scrubbed to
